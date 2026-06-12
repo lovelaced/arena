@@ -2,15 +2,16 @@
 
 # arena ⚔️👑
 
-*Your friend group's own Polkadot parachain: permanent trash-talk, dares with bounties, provably fair duels, and a betting book — settled in BRAGGOT, remembered forever.*
+*Your friend group's own Polkadot parachain — and its own Discord replacement. Voice, video, screen share, and chat ride the chain's gossip network; trash-talk, dares, duels, and a betting book settle in BRAGGOT, forever.*
 
 [![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue?style=flat-square)](./LICENSE)
 [![Polkadot SDK](https://img.shields.io/badge/polkadot--sdk-2604.2.0-E6007A?style=flat-square&logo=polkadot)](https://github.com/paritytech/polkadot-sdk)
 [![Runs on](https://img.shields.io/badge/runs%20on-polkadot--omni--node-green?style=flat-square)](https://crates.io/crates/polkadot-omni-node)
 [![Status](https://img.shields.io/badge/status-paseo--bound-d4a23c?style=flat-square)](./docs/paseo-runbook.md)
 
-<!-- TODO: Hero screenshot — the app's Wall tab with real posts + the masthead.
-     Capture with Xnapper at ~1400px, save to assets/screenshots/clubhouse-wall.png -->
+<!-- TODO: Hero screenshot — the den during a watch party: call tiles + live
+     market + chat in one frame. Capture with Xnapper at ~1400px,
+     save to assets/screenshots/den-watch-party.png -->
 
 > If it isn't on the chain, it didn't happen.
 
@@ -18,21 +19,27 @@
 
 ---
 
-arena is a real parachain for a small crew of friends. Every bet, dare, and
-loss lives in PVF-validated state on Polkadot's testnet — which means when your
-friend claims they never lost that coinflip, you pull up the block. Membership
-is gated by your Discord server; keys live in each member's browser; nobody
-runs a wallet extension or reads a seed-phrase lecture.
+arena is a real parachain for a small crew of friends, with the social layer
+built in. You hang out in **the den** — voice channels, screen share, text
+chat — and every message is a signed statement on your own gossip network, not
+somebody's server. When a Counter-Strike final is on, someone shares the
+stream, the crew bets BRAGGOT on the book without leaving the call, and the
+chain settles it. When your friend claims they never lost that coinflip, you
+pull up the block.
+
+Membership is gated by your Discord server (the last thing Discord is still
+for); keys live in each member's browser; nobody runs a wallet extension.
 
 ## Features
 
+- **The den** — Voice and video calls, screen sharing, and text channels. WebRTC media is peer-to-peer encrypted; signaling and chat are sr25519-signed statements gossiped by your own chain. No Discord, no servers, no accounts.
+- **Watch parties** — Every open market gets a channel: shared screen, live implied odds, and a bet slip in one view. Bet the CS final while you watch it together.
+- **The book** — Parimutuel betting on anything. No house, no odds-maker: losers' pools split among winners pro-rata, settled by the crew's oracle bot.
 - **The Wall** — Burn 5 BRAGGOT to carve a message into chain state forever. Reactions score points; the reigning champion pins the best burn.
-- **Dares with bounties** — Lock a bounty on a dare. Deliver proof before the deadline or get a `ChickenedOut` event on your permanent record. Disputes go to a crew vote.
-- **Provably fair duels** — Rock-paper-scissors and coin flips with stakes held on-chain. Commit-reveal hashing means nobody moves second; stalling forfeits your stake.
-- **The book** — Parimutuel betting on real-world events (Counter-Strike finals, election nights, the weather). No house, no odds-maker: losers' pools split among winners pro-rata.
-- **Seasons & the crown** — Every win feeds a monthly leaderboard. The champion gets actual on-chain power: set the chain's motto, pin the wall.
-- **Discord-gated, self-custodied** — A Cloudflare Worker checks you're in the crew's server and spends an on-chain invite. Your browser generates the key and signs everything itself.
-- **Built-in gossip network** — Crew membership grants statement-store access automatically: chain-scoped pub/sub for chat and game signaling, no extra infrastructure.
+- **Dares with bounties** — Lock a bounty, deliver proof before the deadline, or get a `ChickenedOut` event on your permanent record. Disputes go to a crew vote.
+- **Provably fair duels** — RPS and coin flips with held stakes. Commit-reveal hashing means nobody moves second; stalling forfeits your stake.
+- **Seasons & the crown** — Monthly leaderboard across every game. The champion gets real on-chain power: set the chain's motto, pin the wall.
+- **Discord-gated, self-custodied** — A Cloudflare Worker verifies your server membership and spends an on-chain invite; your browser generates the key and signs everything itself.
 
 ## Quick Start
 
@@ -69,6 +76,9 @@ cd app && npm install && npm run dev
 # open http://localhost:5173 — your browser key is generated on first visit
 ```
 
+Open it in two browsers (or one normal + one private window) to try a call:
+both join voice in `#general` and the mesh connects peer-to-peer.
+
 ### Run the Discord gate (optional in dev)
 
 ```bash
@@ -78,59 +88,67 @@ cd worker && npm install && npm run dev
 
 ## Usage
 
-Open the clubhouse and pick a fight:
-
 | Tab | What you do there |
 |-----|-------------------|
+| **den** | Hang out: text channels, voice, video, screen share, watch parties with inline betting. |
 | **wall** | Pay, post, react. The crown holder pins. |
 | **dares** | Post a bounty, accept one, submit proof, vote on disputes, report chickens. |
 | **duels** | Challenge a member, commit your move, reveal, collect. Claim timeouts on cowards. |
 | **book** | Open a market on anything, back an outcome, watch the implied odds move. The oracle calls it. |
-| **ledger** | The season standings, the crown, the hall of fame. |
+| **ledger** | Season standings, the crown, the hall of fame. |
 | **vault** | Your address, balance, and recovery words. Back them up. |
 
-<!-- TODO: Two-up screenshots: assets/screenshots/book-market.png (a live market
-     with pool bars) and assets/screenshots/duel-commit.png (commit phase) -->
+<!-- TODO: Two-up screenshots: assets/screenshots/book-market.png (live market
+     with pool bars) and assets/screenshots/den-call.png (voice grid + chat) -->
 
 New friends join in three steps: open the app → **verify via Discord** (the
 worker checks server membership, sends the on-chain invite, and drips 50
-BRAGGOT for fees) → pick a nickname. Membership also writes their
-statement-store allowance, so being crew *is* chat access.
+BRAGGOT for fees) → pick a nickname. Membership writes their statement-store
+allowance, so being crew *is* chat-and-call access.
 
 ## How It Works
 
 arena is a [polkadot-sdk](https://github.com/paritytech/polkadot-sdk) runtime
-(no custom node — `polkadot-omni-node` runs it) with five hand-written FRAME
+(no custom node — `polkadot-omni-node` runs it) with six hand-written FRAME
 pallets wired through small traits: `crew` answers "is this person one of us",
 `seasons` collects points from every game and crowns a champion, and `wall`,
 `duels`, `dares`, and `book` are the games. Stakes and bounties use native
-holds, duel fairness is a `blake2_256(duel_id ‖ player ‖ move ‖ salt)`
-commit-reveal, and book settlement routes losing stakes through a pallet escrow
-so payouts stay O(bets).
+holds; duel fairness is a `blake2_256(duel_id ‖ player ‖ move ‖ salt)`
+commit-reveal; book settlement routes losing stakes through a pallet escrow so
+payouts stay O(bets).
+
+The den runs on the node's **statement store** — the same off-chain,
+chain-scoped gossip network the Polkadot app uses for its calls and chat.
+Joining the crew writes your allowance to the store's well-known storage key,
+after which your browser signs statements directly: chat messages (48-hour
+TTL, history replays to new subscribers), call presence (channel-replacement
+statements), and WebRTC offer/answer/ICE for the call mesh. Media never
+touches a server — it's standard peer-to-peer DTLS-SRTP.
 
 | Piece | Path | What it is |
 |-------|------|------------|
 | Runtime + pallets | `runtime/`, `pallets/` | The chain itself (token BRAGGOT, 12 decimals) |
-| Clubhouse | `app/` | React + PAPI v2 web app, in-browser sr25519 signer, host-aware for Polkadot Desktop/Mobile |
+| Clubhouse | `app/` | React + PAPI v2 web app, in-browser sr25519 signer, statement-store protocol client, WebRTC mesh |
 | Gatekeeper | `worker/` | Cloudflare Worker: Discord OAuth → `crew.invite` + gas drip |
 | Deployment guide | `docs/paseo-runbook.md` | Para ID, deposits (~1,400 PAS, refundable), coretime, collator, telemetry |
 
 ## Roadmap
 
-- [x] Runtime + all five game pallets, exercised live on a dev node
+- [x] Runtime + six game pallets, exercised live on a dev node
 - [x] Clubhouse app + Discord gatekeeper, validated against the chain
-- [ ] Zombienet run against a local relay
-- [ ] Pallet unit tests
-- [ ] Official-rails integration: People-chain statement store via Polkadot app product sponsorship, Bulletin storage for dare proofs
+- [x] The den: chat + calls + screen share over the chain's statement store
+- [ ] TURN relay for hostile NATs (coturn on the collator box)
 - [ ] Esports oracle automation (auto-settle Counter-Strike markets)
+- [ ] Zombienet run against a local relay; pallet unit tests
+- [ ] Polkadot app integration: arena as a sandboxed product with sponsored statement slots (People-chain store)
 - [ ] pallet-revive + precompiles: Solidity side-bet bots over verified game data
 - [ ] Paseo deployment (see the [runbook](./docs/paseo-runbook.md))
 
 ## Contributing
 
 It's a friends chain — fork it and make your own. If you find a bug in the
-pallets, an issue or PR is welcome. Build checks: `just check`, tests:
-`just test`.
+pallets or the statement protocol client, an issue or PR is welcome. Build
+checks: `just check`, tests: `just test`.
 
 ## License
 
