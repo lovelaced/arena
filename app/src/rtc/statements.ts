@@ -197,6 +197,9 @@ export class StatementClient {
 	private subs = new Map<string, (statements: Uint8Array[]) => void>();
 	private resubscribe: Array<{ filter: unknown; cb: (s: Uint8Array[]) => void }> = [];
 	private closed = false;
+	/// Memoized in-flight connection so concurrent start() callers all wait
+	/// for the same socket instead of racing a CONNECTING WebSocket.
+	private connecting?: Promise<void>;
 
 	constructor(private url: string) {}
 
@@ -213,7 +216,12 @@ export class StatementClient {
 			};
 			ws.onerror = () => reject(new Error("statement store ws error"));
 			ws.onclose = () => {
-				if (!this.closed) setTimeout(() => void this.connect().catch(() => {}), 2000);
+				this.connecting = undefined;
+				if (!this.closed)
+					setTimeout(() => {
+						this.connecting ??= this.connect();
+						this.connecting.catch(() => (this.connecting = undefined));
+					}, 2000);
 			};
 			ws.onmessage = (ev) => this.onMessage(JSON.parse(ev.data as string) as Json);
 		});
@@ -247,7 +255,14 @@ export class StatementClient {
 	}
 
 	async start(): Promise<void> {
-		if (!this.ws || this.ws.readyState > WebSocket.OPEN) await this.connect();
+		if (this.ws?.readyState === WebSocket.OPEN) return;
+		this.connecting ??= this.connect();
+		try {
+			await this.connecting;
+		} catch (e) {
+			this.connecting = undefined;
+			throw e;
+		}
 	}
 
 	async submit(statement: Uint8Array): Promise<unknown> {

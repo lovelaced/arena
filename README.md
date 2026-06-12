@@ -9,9 +9,7 @@
 [![Runs on](https://img.shields.io/badge/runs%20on-polkadot--omni--node-green?style=flat-square)](https://crates.io/crates/polkadot-omni-node)
 [![Status](https://img.shields.io/badge/status-paseo--bound-d4a23c?style=flat-square)](./docs/paseo-runbook.md)
 
-<!-- TODO: Hero screenshot — the den during a watch party: call tiles + live
-     market + chat in one frame. Capture with Xnapper at ~1400px,
-     save to assets/screenshots/den-watch-party.png -->
+<img src="assets/screenshots/den-watch-party.png" alt="The den during a watch party: in a voice call with a live NAVI vs FaZe betting market and chat in one view" width="760">
 
 > If it isn't on the chain, it didn't happen.
 
@@ -100,8 +98,15 @@ cd worker && npm install && npm run dev
 | **ledger** | Season standings, the crown, the hall of fame. |
 | **vault** | Your address, balance, and recovery words. Back them up. |
 
-<!-- TODO: Two-up screenshots: assets/screenshots/book-market.png (live market
-     with pool bars) and assets/screenshots/den-call.png (voice grid + chat) -->
+<div align="center">
+  <img src="assets/screenshots/den-general.png" alt="Den text channel with replies, reactions and online member list" width="48%">
+  &nbsp;
+  <img src="assets/screenshots/ledger.png" alt="The ledger: crown holder, season standings, win/loss record from chain state" width="48%">
+  <br>
+  <img src="assets/screenshots/book.png" alt="The book: live parimutuel market with pool bars and implied odds" width="48%">
+  &nbsp;
+  <img src="assets/screenshots/wall.png" alt="The wall: burned-fee permanent posts with reactions, pinned by the crown" width="48%">
+</div>
 
 New friends join in three steps: open the app → **verify via Discord** (the
 worker checks server membership, sends the on-chain invite, and drips 50
