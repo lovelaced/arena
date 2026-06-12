@@ -17,7 +17,7 @@
 	--line: #2a2d26;
 
 	--display: "Pirata One", serif;
-	--body: "Crimson Pro", serif;
+	--body: "Plus Jakarta Sans", system-ui, sans-serif;
 	--mono: "Spline Sans Mono", monospace;
 }
 
@@ -28,8 +28,8 @@ html, body {
 	background: var(--board-deep);
 	color: var(--chalk);
 	font-family: var(--body);
-	font-size: 17px;
-	line-height: 1.45;
+	font-size: 15px;
+	line-height: 1.4;
 }
 
 /* slate texture + vignette */
@@ -176,7 +176,7 @@ body::after {
 }
 .card .byline .who { color: var(--gold); text-transform: uppercase; }
 .card .body-text {
-	font-size: 1.18rem;
+	font-size: 1rem;
 	margin: 0.2rem 0 0.6rem;
 	overflow-wrap: anywhere;
 }
@@ -543,7 +543,7 @@ button.act.danger { background: var(--blood); color: var(--chalk); }
 	display: flex;
 	align-items: baseline;
 	gap: 0.6rem;
-	font-size: 1.05rem;
+	font-size: 0.95rem;
 	overflow-wrap: anywhere;
 }
 .chat-msg .chat-who {
@@ -855,3 +855,120 @@ button.act.danger { background: var(--blood); color: var(--chalk); }
 }
 
 .sponsor-box { text-align: left; margin-top: 1.5rem; }
+
+/* ─────────────────── app frame: the den IS the app ─────────────────── */
+
+.app-frame { height: 100vh; overflow: hidden; }
+.app-floating {
+	position: fixed;
+	top: 0.6rem;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	max-width: 600px;
+}
+
+.den--app {
+	display: grid;
+	grid-template-columns: 232px 1fr 188px;
+	gap: 0;
+	height: 100vh;
+	max-width: none;
+	margin: 0;
+}
+.den--app .den-rail {
+	background: rgba(0, 0, 0, 0.3);
+	border-right: 1px solid var(--line);
+	padding: 0 0.6rem 0.6rem;
+	overflow-y: auto;
+}
+.den--app .den-main {
+	padding: 0 1rem;
+	overflow: hidden;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+.den--app .den-members {
+	background: rgba(0, 0, 0, 0.3);
+	padding: 0.8rem 0.6rem;
+	overflow-y: auto;
+}
+.den--app .chat-feed { max-height: none; flex: 1; }
+.den--app .chat-composer { margin-bottom: 0.8rem; }
+.den--app .den-topbar { padding-top: 0.7rem; }
+
+.pane-scroll {
+	flex: 1;
+	overflow-y: auto;
+	padding: 0.4rem 0.2rem 3rem;
+}
+.pane-scroll .section-title { font-size: 1.4rem; }
+
+.rail-brand {
+	border-bottom: 1px solid var(--line);
+	padding: 0.85rem 0.4rem 0.7rem;
+	margin: 0 -0.6rem 0.4rem;
+	padding-left: 1rem;
+	background: rgba(0, 0, 0, 0.25);
+}
+.rail-brand-name {
+	font-family: var(--display);
+	font-size: 1.5rem;
+	line-height: 1;
+	color: var(--chalk);
+	text-shadow: 0 0 14px rgba(232, 226, 208, 0.15);
+}
+.rail-brand-motto {
+	font-size: 0.7rem;
+	font-style: italic;
+	color: var(--gold);
+	margin-top: 0.25rem;
+}
+.rail-brand-meta {
+	font-family: var(--mono);
+	font-size: 0.56rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--chalk-faint);
+	margin-top: 0.3rem;
+}
+
+.user-bar {
+	position: sticky;
+	bottom: 0;
+	margin: 0.6rem -0.6rem 0;
+	padding: 0.55rem 0.9rem;
+	background: var(--board-deep);
+	border-top: 1px solid var(--line);
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+}
+.user-bar-id { min-width: 0; }
+.user-bar-nick { font-weight: 600; font-size: 0.85rem; }
+.user-bar-bal {
+	font-family: var(--mono);
+	font-size: 0.6rem;
+	color: var(--gold-bright);
+	letter-spacing: 0.06em;
+}
+.user-bar-gear {
+	margin-left: auto;
+	background: none;
+	border: none;
+	color: var(--chalk-dim);
+	font-size: 1rem;
+	cursor: pointer;
+	padding: 0.2rem 0.4rem;
+}
+.user-bar-gear:hover { color: var(--chalk); }
+
+/* Discord-ish channel rows: rounded, calm */
+.den-chan {
+	border-radius: 5px;
+	padding: 0.32rem 0.5rem;
+	font-size: 0.82rem;
+}
+.den-chan.active { background: rgba(212, 162, 60, 0.12); }
+.member-row { border-radius: 5px; font-size: 0.85rem; }

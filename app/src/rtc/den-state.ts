@@ -31,7 +31,7 @@ const UNREAD_KEY = "arena/last-read/v1";
 
 export class DenState {
 	private online = new Map<string, number>(); // pubhex → last seen secs
-	private channels = new Set<string>(["general", "clips", "the-book"]);
+	private channels = new Set<string>(["general", "clips"]);
 	private voice = new Map<string, Map<string, number>>(); // room → pub → seq
 	private listeners = new Set<(i: DenInfo) => void>();
 	private lastAnnounce = 0;

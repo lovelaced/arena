@@ -10,6 +10,12 @@ import {
 } from "../chain/arena";
 import { ARENA_RPC } from "../chain/client";
 import { CallRoom, type CallState } from "../rtc/call";
+import { Board } from "./Board";
+import { Book } from "./Book";
+import { Dares } from "./Dares";
+import { Duels } from "./Duels";
+import { Join } from "./Join";
+import { Wall } from "./Wall";
 import { ChatRoom, type ChatMessage, type ChatView } from "../rtc/chat";
 import { DenState, dmRoom, type DenInfo } from "../rtc/den-state";
 import { StatementClient } from "../rtc/statements";
@@ -22,6 +28,15 @@ let activeCall: CallRoom | undefined;
 let activeCallRoom = "";
 
 const QUICK_EMOJI = ["🔥", "💀", "🤡", "👑", "🐔", "🫡"];
+
+const GAME_CHANNELS: Array<{ key: string; icon: string; label: string }> = [
+	{ key: "wall", icon: "🪦", label: "the-wall" },
+	{ key: "dares", icon: "🎯", label: "dares" },
+	{ key: "duels", icon: "⚔️", label: "duels" },
+	{ key: "book", icon: "🎰", label: "the-book" },
+	{ key: "ledger", icon: "👑", label: "ledger" },
+];
+const isGameChannel = (c: string) => GAME_CHANNELS.some((g) => g.key === c) || c === "vault";
 
 export function Den({ ctx }: { ctx: Ctx }) {
 	const { id, snap } = ctx;
@@ -154,8 +169,27 @@ export function Den({ ctx }: { ctx: Ctx }) {
 	feed.sort((a, b) => a.at - b.at);
 
 	return (
-		<section className="den">
+		<section className="den den--app">
 			<aside className="den-rail">
+				<div className="rail-brand">
+					<div className="rail-brand-name">arena</div>
+					{snap.motto && <div className="rail-brand-motto">{snap.motto}</div>}
+					<div className="rail-brand-meta">
+						season {snap.season + 1} · block {snap.blockNumber}
+					</div>
+				</div>
+
+				<div className="den-rail-title">games</div>
+				{GAME_CHANNELS.map((g) => (
+					<button
+						key={g.key}
+						className={`den-chan ${channel === g.key ? "active" : ""}`}
+						onClick={() => setChannel(g.key)}
+					>
+						<span className="den-chan-icon">{g.icon}</span> {g.label}
+					</button>
+				))}
+
 				<div className="den-rail-title">text channels</div>
 				{textChannels.map((c) => (
 					<RailItem key={c} chan={c} icon="#" />
@@ -239,6 +273,21 @@ export function Den({ ctx }: { ctx: Ctx }) {
 						</>
 					)}
 				</div>
+
+				<div className="user-bar">
+					<span className="dot on" />
+					<div className="user-bar-id">
+						<div className="user-bar-nick">{snap.myMembership?.nickname ?? "you"}</div>
+						<div className="user-bar-bal">{fmtBraggot(snap.myBalance)} BRAG</div>
+					</div>
+					<button
+						className="user-bar-gear"
+						title="vault & settings"
+						onClick={() => setChannel("vault")}
+					>
+						⚙
+					</button>
+				</div>
 			</aside>
 
 			<div className="den-main">
@@ -282,7 +331,7 @@ export function Den({ ctx }: { ctx: Ctx }) {
 
 				<div className="den-topbar">
 					<span className="den-chan-name">{channelLabel(channel)}</span>
-					{chat.typing.length > 0 && (
+					{!isGameChannel(channel) && chat.typing.length > 0 && (
 						<span className="typing">
 							{chat.typing.map(nickOfPub).join(", ")} typing
 							<span className="typing-dots">…</span>
@@ -290,7 +339,18 @@ export function Den({ ctx }: { ctx: Ctx }) {
 					)}
 				</div>
 
-				{call?.joined && activeCallRoom === channel && (
+				{isGameChannel(channel) && (
+					<div className="pane-scroll">
+						{channel === "wall" && <Wall ctx={ctx} />}
+						{channel === "dares" && <Dares ctx={ctx} />}
+						{channel === "duels" && <Duels ctx={ctx} />}
+						{channel === "book" && <Book ctx={ctx} />}
+						{channel === "ledger" && <Board ctx={ctx} />}
+						{channel === "vault" && <Join ctx={ctx} vault />}
+					</div>
+				)}
+
+				{!isGameChannel(channel) && call?.joined && activeCallRoom === channel && (
 					<div className="call-grid">
 						<Tile
 							stream={call.local}
@@ -324,8 +384,9 @@ export function Den({ ctx }: { ctx: Ctx }) {
 					</div>
 				)}
 
-				{activeMarket && <MarketInline ctx={ctx} m={activeMarket} />}
+				{!isGameChannel(channel) && activeMarket && <MarketInline ctx={ctx} m={activeMarket} />}
 
+				{!isGameChannel(channel) && (
 				<div className="chat-feed" ref={feedRef}>
 					{feed.length === 0 && (
 						<div className="empty">nothing yet. statements are signed — own your words.</div>
@@ -418,7 +479,9 @@ export function Den({ ctx }: { ctx: Ctx }) {
 					})}
 				</div>
 
-				{replyTo && (
+				)}
+
+				{!isGameChannel(channel) && replyTo && (
 					<div className="reply-bar">
 						replying to <b>{nickOfPub(replyTo.from)}</b>: {replyTo.body.slice(0, 60)}
 						<button className="act ghost" onClick={() => setReplyTo(null)}>
@@ -426,6 +489,7 @@ export function Den({ ctx }: { ctx: Ctx }) {
 						</button>
 					</div>
 				)}
+				{!isGameChannel(channel) && (
 				<div className="row chat-composer">
 					<input
 						value={draft}
@@ -440,6 +504,7 @@ export function Den({ ctx }: { ctx: Ctx }) {
 						send
 					</button>
 				</div>
+				)}
 			</div>
 
 			<aside className="den-members">
@@ -503,8 +568,12 @@ export function Den({ ctx }: { ctx: Ctx }) {
 	}
 }
 
-const channelLabel = (chan: string) =>
-	chan.startsWith("market-") ? "watch party" : chan.startsWith("dm:") ? "dm" : `#${chan}`;
+const channelLabel = (chan: string) => {
+	const game = GAME_CHANNELS.find((g) => g.key === chan);
+	if (game) return `#${game.label}`;
+	if (chan === "vault") return "vault";
+	return chan.startsWith("market-") ? "watch party" : chan.startsWith("dm:") ? "dm" : `#${chan}`;
+};
 
 function renderBody(body: string, members: Member[]) {
 	// linkify + highlight @mentions; plain React nodes, no dangerous HTML
