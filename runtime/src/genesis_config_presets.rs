@@ -1,7 +1,7 @@
 use crate::{
-	AccountId, BalancesConfig, CollatorSelectionConfig, CrewConfig, ParachainInfoConfig,
-	PolkadotXcmConfig, RuntimeGenesisConfig, SessionConfig, SessionKeys, SudoConfig,
-	EXISTENTIAL_DEPOSIT,
+	AccountId, BalancesConfig, BookConfig, CollatorSelectionConfig, CrewConfig,
+	ParachainInfoConfig, PolkadotXcmConfig, RuntimeGenesisConfig, SessionConfig, SessionKeys,
+	SudoConfig, EXISTENTIAL_DEPOSIT,
 };
 
 use alloc::{vec, vec::Vec};
@@ -49,6 +49,8 @@ fn testnet_genesis(
 				.collect::<Vec<_>>(),
 		},
 		crew: CrewConfig { founders },
+		// Dev oracle for the book = Ferdie (the gatekeeper bot's dev identity).
+		book: BookConfig { oracle: Some(Sr25519Keyring::Ferdie.to_account_id()) },
 		parachain_info: ParachainInfoConfig { parachain_id: id },
 		collator_selection: CollatorSelectionConfig {
 			invulnerables: invulnerables.iter().cloned().map(|(acc, _)| acc).collect::<Vec<_>>(),

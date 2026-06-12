@@ -459,3 +459,20 @@ impl pallet_arena_dares::Config for Runtime {
 	type VoteWindow = ConstU32<{ 2 * DAYS }>;
 	type DarePoints = ConstU32<5>;
 }
+
+parameter_types! {
+	pub const BookPalletId: PalletId = PalletId(*b"arenabok");
+}
+
+impl pallet_arena_book::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type Currency = Balances;
+	type RuntimeHoldReason = RuntimeHoldReason;
+	type Crew = Crew;
+	type Scoreboard = Seasons;
+	type PalletId = BookPalletId;
+	type MaxTitleLen = ConstU32<128>;
+	type MaxOutcomeLen = ConstU32<32>;
+	type MaxOutcomes = ConstU32<4>;
+	type WinPoints = ConstU32<2>;
+}

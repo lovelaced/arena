@@ -11,6 +11,7 @@ members = [
 	"pallets/crew",
 	"pallets/dares",
 	"pallets/duels",
+	"pallets/book",
 	"pallets/seasons",
 	"pallets/wall",
 	"runtime",
@@ -61,6 +62,7 @@ arena-common = { path = "./pallets/common", default-features = false }
 pallet-arena-crew = { path = "./pallets/crew", default-features = false }
 pallet-arena-dares = { path = "./pallets/dares", default-features = false }
 pallet-arena-duels = { path = "./pallets/duels", default-features = false }
+pallet-arena-book = { path = "./pallets/book", default-features = false }
 pallet-arena-seasons = { path = "./pallets/seasons", default-features = false }
 pallet-arena-wall = { path = "./pallets/wall", default-features = false }
 sp-statement-store = { version = "27.0.0", default-features = false }

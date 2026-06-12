@@ -20,6 +20,8 @@ pub enum PointsReason {
 	DuelWon,
 	/// A wall post collected a reaction.
 	WallReaction,
+	/// Called a real-world match right in the book.
+	MatchWon,
 	/// Anything else (root-awarded, future games).
 	Other,
 }

@@ -323,6 +323,8 @@ mod runtime {
 	pub type Duels = pallet_arena_duels;
 	#[runtime::pallet_index(54)]
 	pub type Dares = pallet_arena_dares;
+	#[runtime::pallet_index(55)]
+	pub type Book = pallet_arena_book;
 }
 
 #[docify::export(register_validate_block)]

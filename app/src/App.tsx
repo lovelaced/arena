@@ -4,13 +4,14 @@ import { initChain, type RunMode } from "./chain/client";
 import { loadOrCreateIdentity, type ArenaIdentity } from "./chain/keys";
 import { consumeGateResult, type GateResult } from "./gate";
 import { Board } from "./ui/Board";
+import { Book } from "./ui/Book";
 import { Dares } from "./ui/Dares";
 import { Duels } from "./ui/Duels";
 import { Header } from "./ui/Header";
 import { Join } from "./ui/Join";
 import { Wall } from "./ui/Wall";
 
-export type Tab = "wall" | "dares" | "duels" | "board" | "vault";
+export type Tab = "wall" | "dares" | "duels" | "book" | "board" | "vault";
 
 export interface Ctx {
 	id: ArenaIdentity;
@@ -104,7 +105,7 @@ export function App() {
 			{ctx && isMember && (
 				<>
 					<nav className="tabs">
-						{(["wall", "dares", "duels", "board", "vault"] as Tab[]).map((t) => (
+						{(["wall", "dares", "duels", "book", "board", "vault"] as Tab[]).map((t) => (
 							<button
 								key={t}
 								className={tab === t ? "active" : ""}
@@ -117,6 +118,7 @@ export function App() {
 					{tab === "wall" && <Wall ctx={ctx} />}
 					{tab === "dares" && <Dares ctx={ctx} />}
 					{tab === "duels" && <Duels ctx={ctx} />}
+					{tab === "book" && <Book ctx={ctx} />}
 					{tab === "board" && <Board ctx={ctx} />}
 					{tab === "vault" && <Join ctx={ctx} vault />}
 				</>

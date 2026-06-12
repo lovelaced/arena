@@ -520,6 +520,7 @@ dependencies = [
  "docify",
  "hex-literal",
  "log",
+ "pallet-arena-book",
  "pallet-arena-crew",
  "pallet-arena-dares",
  "pallet-arena-duels",
@@ -8367,6 +8368,16 @@ dependencies = [
  "sp-crypto-hashing",
  "sp-io",
  "sp-runtime",
+]
+
+[[package]]
+name = "pallet-arena-book"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
 ]
 
 [[package]]

@@ -61,12 +61,29 @@ export interface BoardRow {
 	points: bigint;
 }
 
+export type MarketStateTag = "Open" | "Settled" | "Voided";
+
+export interface MarketView {
+	id: bigint;
+	creator: string;
+	title: string;
+	outcomes: string[];
+	pools: bigint[];
+	closesAt: number;
+	state: MarketStateTag;
+	winner?: number;
+	/// All standing bets: address → (outcome, stake). Cleared after settlement.
+	bets: Map<string, { outcome: number; stake: bigint }>;
+}
+
 export interface ArenaSnapshot {
 	members: Map<string, Member>;
 	posts: WallPost[];
 	pinned?: bigint;
 	dares: DareView[];
 	duels: DuelView[];
+	markets: MarketView[];
+	oracle?: string;
 	board: BoardRow[];
 	season: number;
 	crown?: { holder: string; season: number };
@@ -92,6 +109,8 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		pinned,
 		dareEntries,
 		duelEntries,
+		marketEntries,
+		oracleRaw,
 		season,
 		crownRaw,
 		mottoRaw,
@@ -104,6 +123,8 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		api.query.Wall.Pinned.getValue(),
 		api.query.Dares.Dares.getEntries(),
 		api.query.Duels.Duels.getEntries(),
+		api.query.Book.Markets.getEntries(),
+		api.query.Book.Oracle.getValue(),
 		api.query.Seasons.CurrentSeason.getValue(),
 		api.query.Seasons.Crown.getValue(),
 		api.query.Seasons.ChainMotto.getValue(),
@@ -171,6 +192,31 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		}))
 		.sort((a: DuelView, b: DuelView) => Number(b.id - a.id));
 
+	const markets: MarketView[] = await Promise.all(
+		marketEntries.map(async ({ keyArgs, value }: any) => {
+			const id = BigInt(keyArgs[0]);
+			const open = value.state.type === "Open";
+			const betEntries: any[] = open ? await api.query.Book.Bets.getEntries(id) : [];
+			return {
+				id,
+				creator: value.creator as string,
+				title: asText(value.title),
+				outcomes: value.outcomes.map(asText),
+				pools: value.pools.map((p: any) => BigInt(p)),
+				closesAt: Number(value.closes_at),
+				state: value.state.type as MarketStateTag,
+				winner: value.state.value?.winner !== undefined ? Number(value.state.value.winner) : undefined,
+				bets: new Map(
+					betEntries.map((e: any) => [
+						e.keyArgs[1] as string,
+						{ outcome: Number(e.value.outcome), stake: BigInt(e.value.stake) },
+					]),
+				),
+			};
+		}),
+	);
+	markets.sort((a, b) => Number(b.id - a.id));
+
 	const pointEntries = await api.query.Seasons.Points.getEntries(Number(season));
 	const board: BoardRow[] = pointEntries
 		.map(({ keyArgs, value }: any) => ({
@@ -185,6 +231,8 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		pinned: pinned !== undefined ? BigInt(pinned) : undefined,
 		dares,
 		duels,
+		markets,
+		oracle: oracleRaw as string | undefined,
 		board,
 		season: Number(season),
 		crown: crownRaw ? { holder: crownRaw[0] as string, season: Number(crownRaw[1]) } : undefined,
@@ -264,6 +312,27 @@ export const txs = {
 
 	setMotto: (signer: PolkadotSigner, motto: string) =>
 		submit(arenaApi().tx.Seasons.set_motto({ motto: toBytes(motto) }), signer),
+
+	createMarket: (
+		signer: PolkadotSigner,
+		title: string,
+		outcomes: string[],
+		closesAt: number,
+	) =>
+		submit(
+			arenaApi().tx.Book.create_market({
+				title: toBytes(title),
+				outcomes: outcomes.map(toBytes),
+				closes_at: closesAt,
+			}),
+			signer,
+		),
+	placeBet: (signer: PolkadotSigner, id: bigint, outcome: number, stake: bigint) =>
+		submit(arenaApi().tx.Book.place_bet({ id, outcome, stake }), signer),
+	settleMarket: (signer: PolkadotSigner, id: bigint, winner: number) =>
+		submit(arenaApi().tx.Book.settle({ id, winner }), signer),
+	voidMarket: (signer: PolkadotSigner, id: bigint) =>
+		submit(arenaApi().tx.Book.void({ id }), signer),
 };
 
 export const fmtBraggot = (v: bigint): string => {

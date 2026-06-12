@@ -21,6 +21,7 @@ cumulus-pallet-parachain-system.workspace = true
 docify = { workspace = true }
 hex-literal = { optional = true, workspace = true, default-features = true }
 log = { workspace = true }
+pallet-arena-book.workspace = true
 pallet-arena-crew.workspace = true
 pallet-arena-dares.workspace = true
 pallet-arena-duels.workspace = true
@@ -42,6 +43,7 @@ std = [
 	"codec/std",
 	"cumulus-pallet-parachain-system/std",
 	"log/std",
+	"pallet-arena-book/std",
 	"pallet-arena-crew/std",
 	"pallet-arena-dares/std",
 	"pallet-arena-duels/std",
@@ -55,6 +57,7 @@ std = [
 runtime-benchmarks = [
 	"cumulus-pallet-parachain-system/runtime-benchmarks",
 	"hex-literal",
+	"pallet-arena-book/runtime-benchmarks",
 	"pallet-arena-crew/runtime-benchmarks",
 	"pallet-arena-dares/runtime-benchmarks",
 	"pallet-arena-duels/runtime-benchmarks",
@@ -64,6 +67,7 @@ runtime-benchmarks = [
 ]
 try-runtime = [
 	"cumulus-pallet-parachain-system/try-runtime",
+	"pallet-arena-book/try-runtime",
 	"pallet-arena-crew/try-runtime",
 	"pallet-arena-dares/try-runtime",
 	"pallet-arena-duels/try-runtime",
