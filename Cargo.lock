@@ -524,6 +524,7 @@ dependencies = [
  "pallet-arena-crew",
  "pallet-arena-dares",
  "pallet-arena-duels",
+ "pallet-arena-loot",
  "pallet-arena-seasons",
  "pallet-arena-wall",
  "parity-scale-codec",
@@ -8406,6 +8407,17 @@ name = "pallet-arena-duels"
 version = "0.1.0"
 dependencies = [
  "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
+]
+
+[[package]]
+name = "pallet-arena-loot"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "pallet-nfts",
  "parity-scale-codec",
  "polkadot-sdk-frame",
  "scale-info",

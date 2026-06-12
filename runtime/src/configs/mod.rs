@@ -60,7 +60,7 @@ use xcm::latest::prelude::{AssetId, BodyId};
 use super::{
 	weights::{BlockExecutionWeight, ExtrinsicBaseWeight, RocksDbWeight},
 	AccountId, Aura, Balance, Balances, Block, BlockNumber, CollatorSelection, ConsensusHook,
-	Crew, Hash, MessageQueue, Nonce, PalletInfo, ParachainSystem, Runtime, RuntimeCall,
+	Crew, Hash, Loot, MessageQueue, Nonce, PalletInfo, ParachainSystem, Runtime, RuntimeCall,
 	RuntimeEvent, RuntimeFreezeReason, RuntimeHoldReason, RuntimeOrigin, RuntimeTask, Seasons,
 	Session, SessionKeys, Signature, System, WeightToFee, XcmpQueue,
 	AVERAGE_ON_INITIALIZE_RATIO, CENTS, DAYS, EXISTENTIAL_DEPOSIT, HOURS, MAXIMUM_BLOCK_WEIGHT,
@@ -443,7 +443,7 @@ impl pallet_arena_duels::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type Crew = Crew;
 	type Scoreboard = Seasons;
-	type Chronicle = Seasons;
+	type Chronicle = (Seasons, Loot);
 	type PhaseTimeout = ConstU32<{ 1 * DAYS }>;
 	type WinPoints = ConstU32<3>;
 }
@@ -454,7 +454,7 @@ impl pallet_arena_dares::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type Crew = Crew;
 	type Scoreboard = Seasons;
-	type Chronicle = Seasons;
+	type Chronicle = (Seasons, Loot);
 	type MaxDareLen = ConstU32<256>;
 	type MaxProofLen = ConstU32<512>;
 	type ProofTimeout = ConstU32<{ 7 * DAYS }>;
@@ -472,10 +472,41 @@ impl pallet_arena_book::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type Crew = Crew;
 	type Scoreboard = Seasons;
-	type Chronicle = Seasons;
+	type Chronicle = (Seasons, Loot);
 	type PalletId = BookPalletId;
 	type MaxTitleLen = ConstU32<128>;
 	type MaxOutcomeLen = ConstU32<32>;
 	type MaxOutcomes = ConstU32<4>;
 	type WinPoints = ConstU32<2>;
+}
+
+parameter_types! {
+	pub const LootPalletId: PalletId = PalletId(*b"arenalot");
+	pub const LootTrophyBudget: Balance = 10 * UNIT;
+}
+
+/// Entropy for loot rolls: the relay parent's storage root (set by Polkadot's
+/// validators, unpredictable to players) mixed with our parent hash. In
+/// `--dev` mode the relay part is zeroed by the mocked validation data — the
+/// parent hash still varies, which is fine for testing.
+pub struct RelayEntropy;
+impl frame_support::traits::Get<[u8; 32]> for RelayEntropy {
+	fn get() -> [u8; 32] {
+		use codec::Encode;
+		let relay_root = cumulus_pallet_parachain_system::ValidationData::<Runtime>::get()
+			.map(|d| d.relay_parent_storage_root)
+			.unwrap_or_default();
+		sp_io::hashing::blake2_256(
+			&(relay_root, frame_system::Pallet::<Runtime>::parent_hash()).encode(),
+		)
+	}
+}
+
+impl pallet_arena_loot::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type Entropy = RelayEntropy;
+	type Funding = Balances;
+	type TrophyBudget = LootTrophyBudget;
+	type DropChancePercent = ConstU32<35>;
+	type PalletId = LootPalletId;
 }

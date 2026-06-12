@@ -325,6 +325,8 @@ mod runtime {
 	pub type Dares = pallet_arena_dares;
 	#[runtime::pallet_index(55)]
 	pub type Book = pallet_arena_book;
+	#[runtime::pallet_index(56)]
+	pub type Loot = pallet_arena_loot;
 }
 
 #[docify::export(register_validate_block)]

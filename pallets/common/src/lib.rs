@@ -92,3 +92,11 @@ impl<A> CrownHolder<A> for () {
 impl<A> RecordResult<A> for () {
 	fn record(_: GameResult<A>) {}
 }
+
+/// Fan a result out to several sinks (e.g. the chronicle and the loot table).
+impl<A: Clone, X: RecordResult<A>, Y: RecordResult<A>> RecordResult<A> for (X, Y) {
+	fn record(result: GameResult<A>) {
+		X::record(result.clone());
+		Y::record(result);
+	}
+}

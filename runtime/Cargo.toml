@@ -25,6 +25,7 @@ pallet-arena-book.workspace = true
 pallet-arena-crew.workspace = true
 pallet-arena-dares.workspace = true
 pallet-arena-duels.workspace = true
+pallet-arena-loot.workspace = true
 pallet-arena-seasons.workspace = true
 pallet-arena-wall.workspace = true
 polkadot-sdk = { workspace = true, features = ["assets-common", "cumulus-pallet-aura-ext", "cumulus-pallet-session-benchmarking", "cumulus-pallet-weight-reclaim", "cumulus-pallet-xcm", "cumulus-pallet-xcmp-queue", "cumulus-primitives-aura", "cumulus-primitives-core", "cumulus-primitives-utility", "pallet-aura", "pallet-authorship", "pallet-balances", "pallet-collator-selection", "pallet-message-queue", "pallet-nfts", "pallet-session", "pallet-statement", "pallet-sudo", "pallet-timestamp", "pallet-transaction-payment", "pallet-transaction-payment-rpc-runtime-api", "pallet-xcm", "parachains-common", "polkadot-parachain-primitives", "polkadot-runtime-common", "runtime", "sp-statement-store", "staging-parachain-info", "staging-xcm", "staging-xcm-builder", "staging-xcm-executor"], default-features = false }
@@ -47,6 +48,7 @@ std = [
 	"pallet-arena-crew/std",
 	"pallet-arena-dares/std",
 	"pallet-arena-duels/std",
+	"pallet-arena-loot/std",
 	"pallet-arena-seasons/std",
 	"pallet-arena-wall/std",
 	"polkadot-sdk/std",
@@ -61,6 +63,7 @@ runtime-benchmarks = [
 	"pallet-arena-crew/runtime-benchmarks",
 	"pallet-arena-dares/runtime-benchmarks",
 	"pallet-arena-duels/runtime-benchmarks",
+	"pallet-arena-loot/runtime-benchmarks",
 	"pallet-arena-seasons/runtime-benchmarks",
 	"pallet-arena-wall/runtime-benchmarks",
 	"polkadot-sdk/runtime-benchmarks",
@@ -71,6 +74,7 @@ try-runtime = [
 	"pallet-arena-crew/try-runtime",
 	"pallet-arena-dares/try-runtime",
 	"pallet-arena-duels/try-runtime",
+	"pallet-arena-loot/try-runtime",
 	"pallet-arena-seasons/try-runtime",
 	"pallet-arena-wall/try-runtime",
 	"polkadot-sdk/try-runtime",

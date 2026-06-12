@@ -11,6 +11,7 @@ members = [
 	"pallets/crew",
 	"pallets/dares",
 	"pallets/duels",
+	"pallets/loot",
 	"pallets/book",
 	"pallets/seasons",
 	"pallets/wall",
@@ -62,6 +63,7 @@ arena-common = { path = "./pallets/common", default-features = false }
 pallet-arena-crew = { path = "./pallets/crew", default-features = false }
 pallet-arena-dares = { path = "./pallets/dares", default-features = false }
 pallet-arena-duels = { path = "./pallets/duels", default-features = false }
+pallet-arena-loot = { path = "./pallets/loot", default-features = false }
 pallet-arena-book = { path = "./pallets/book", default-features = false }
 pallet-arena-seasons = { path = "./pallets/seasons", default-features = false }
 pallet-arena-wall = { path = "./pallets/wall", default-features = false }
