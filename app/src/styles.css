@@ -425,3 +425,147 @@ button.act.danger { background: var(--blood); color: var(--chalk); }
 	color: var(--chalk-dim);
 }
 .outcome-meta .backers { color: var(--chalk-faint); }
+
+/* ───────────────────────────── the den ────────────────────────────── */
+
+.den {
+	display: grid;
+	grid-template-columns: 190px 1fr;
+	gap: 1rem;
+	min-height: 60vh;
+}
+
+.den-rail {
+	border-right: 1px solid var(--line);
+	padding-right: 0.8rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+.den-rail-title {
+	font-family: var(--mono);
+	font-size: 0.62rem;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--chalk-faint);
+	margin: 0.8rem 0 0.3rem;
+}
+.den-chan {
+	font-family: var(--mono);
+	font-size: 0.8rem;
+	text-align: left;
+	background: none;
+	border: none;
+	color: var(--chalk-dim);
+	padding: 0.35rem 0.5rem;
+	cursor: pointer;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.den-chan:hover { color: var(--chalk); background: rgba(232, 226, 208, 0.04); }
+.den-chan.active { color: var(--gold-bright); background: rgba(212, 162, 60, 0.08); }
+.den-chan.watch { color: var(--moss); }
+.den-chan.watch.active { color: var(--gold-bright); }
+
+.den-voice-controls {
+	margin-top: auto;
+	padding-top: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+
+.den-main {
+	display: flex;
+	flex-direction: column;
+	min-height: 60vh;
+}
+
+.call-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 0.6rem;
+	margin-bottom: 0.8rem;
+}
+.tile {
+	position: relative;
+	aspect-ratio: 16 / 10;
+	background: rgba(0, 0, 0, 0.5);
+	border: 1px solid var(--line);
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.tile.self { border-color: var(--chalk-faint); }
+.tile video { width: 100%; height: 100%; object-fit: cover; }
+.tile video.audio-only { display: none; }
+.tile-avatar { font-size: 2rem; opacity: 0.6; }
+.tile-label {
+	position: absolute;
+	left: 0.4rem;
+	bottom: 0.3rem;
+	font-family: var(--mono);
+	font-size: 0.62rem;
+	letter-spacing: 0.1em;
+	color: var(--chalk);
+	background: rgba(0, 0, 0, 0.55);
+	padding: 0.05rem 0.4rem;
+}
+
+.market-inline {
+	border: 1px solid var(--gold);
+	background: rgba(212, 162, 60, 0.05);
+	padding: 0.8rem 1rem;
+	margin-bottom: 0.8rem;
+}
+.market-inline-title {
+	font-family: var(--display);
+	font-size: 1.4rem;
+	margin: 0.2rem 0 0.5rem;
+}
+.market-inline-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: stretch; }
+.market-inline-row .narrow { flex: 0 0 90px; width: 90px; }
+.market-inline-row b { color: var(--gold-bright); margin-left: 0.3em; }
+
+.chat-feed {
+	flex: 1;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	padding: 0.5rem 0.2rem;
+	min-height: 220px;
+	max-height: 48vh;
+}
+.chat-msg {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	font-size: 1.05rem;
+	overflow-wrap: anywhere;
+}
+.chat-msg .chat-who {
+	font-family: var(--mono);
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--gold);
+	flex: 0 0 auto;
+}
+.chat-msg.mine .chat-who { color: var(--moss); }
+.chat-msg .chat-at {
+	font-family: var(--mono);
+	font-size: 0.6rem;
+	color: var(--chalk-faint);
+	margin-left: auto;
+	flex: 0 0 auto;
+}
+.chat-composer { margin-top: 0.6rem; }
+
+@media (max-width: 700px) {
+	.den { grid-template-columns: 1fr; }
+	.den-rail { border-right: none; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; }
+	.den-voice-controls { flex-direction: row; flex-wrap: wrap; }
+}

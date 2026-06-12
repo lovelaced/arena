@@ -1,9 +1,14 @@
 /// Queries and transactions against the arena runtime via PAPI's unsafe
 /// (metadata-driven) API. Friend-group scale: full-map reads + light polling.
 
-import { Binary } from "polkadot-api";
+import { AccountId, Binary } from "polkadot-api";
 import type { PolkadotSigner } from "polkadot-api/signer";
 import { arenaApi } from "./client";
+
+const ss58ToPubHex = (address: string): string => {
+	const bytes = AccountId().enc(address);
+	return "0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+};
 
 /// PAPI v2's unsafe API maps BoundedVec<u8> ↔ raw Uint8Array on decode and
 /// accepts Uint8Array/Binary on encode; fixed-size [u8;N] params want plain
@@ -15,6 +20,8 @@ const toHex = (u8: Uint8Array): string =>
 
 export interface Member {
 	address: string;
+	/// Raw 32-byte public key as 0x-hex (== AccountId32 for sr25519).
+	pubHex: string;
 	nickname: string;
 	joined: number;
 }
@@ -138,6 +145,7 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 			keyArgs[0] as string,
 			{
 				address: keyArgs[0] as string,
+				pubHex: ss58ToPubHex(keyArgs[0] as string),
 				nickname: asText(value.nickname),
 				joined: Number(value.joined),
 			},

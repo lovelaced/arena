@@ -6,12 +6,13 @@ import { consumeGateResult, type GateResult } from "./gate";
 import { Board } from "./ui/Board";
 import { Book } from "./ui/Book";
 import { Dares } from "./ui/Dares";
+import { Den } from "./ui/Den";
 import { Duels } from "./ui/Duels";
 import { Header } from "./ui/Header";
 import { Join } from "./ui/Join";
 import { Wall } from "./ui/Wall";
 
-export type Tab = "wall" | "dares" | "duels" | "book" | "board" | "vault";
+export type Tab = "den" | "wall" | "dares" | "duels" | "book" | "board" | "vault";
 
 export interface Ctx {
 	id: ArenaIdentity;
@@ -26,7 +27,7 @@ export function App() {
 	const [id] = useState<ArenaIdentity>(() => loadOrCreateIdentity());
 	const [mode, setMode] = useState<RunMode | null>(null);
 	const [snap, setSnap] = useState<ArenaSnapshot | null>(null);
-	const [tab, setTab] = useState<Tab>("wall");
+	const [tab, setTab] = useState<Tab>("den");
 	const [busy, setBusy] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [gate, setGate] = useState<GateResult | null>(() => consumeGateResult());
@@ -105,7 +106,7 @@ export function App() {
 			{ctx && isMember && (
 				<>
 					<nav className="tabs">
-						{(["wall", "dares", "duels", "book", "board", "vault"] as Tab[]).map((t) => (
+						{(["den", "wall", "dares", "duels", "book", "board", "vault"] as Tab[]).map((t) => (
 							<button
 								key={t}
 								className={tab === t ? "active" : ""}
@@ -115,6 +116,7 @@ export function App() {
 							</button>
 						))}
 					</nav>
+					{tab === "den" && <Den ctx={ctx} />}
 					{tab === "wall" && <Wall ctx={ctx} />}
 					{tab === "dares" && <Dares ctx={ctx} />}
 					{tab === "duels" && <Duels ctx={ctx} />}

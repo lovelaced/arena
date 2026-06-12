@@ -20,6 +20,9 @@ export interface ArenaIdentity {
 	address: string;
 	publicKey: Uint8Array;
 	signer: PolkadotSigner;
+	/// Raw sr25519 signature over arbitrary bytes — used for statement-store
+	/// proofs, which must NOT have PAPI's `<Bytes>` envelope.
+	rawSign: (msg: Uint8Array) => Uint8Array | Promise<Uint8Array>;
 	mnemonic: string;
 }
 
@@ -45,6 +48,7 @@ function identityFromMnemonic(mnemonic: string): ArenaIdentity {
 		address: ss58Address(keypair.publicKey, 42),
 		publicKey: keypair.publicKey,
 		signer: getPolkadotSigner(keypair.publicKey, "Sr25519", keypair.sign),
+		rawSign: keypair.sign,
 		mnemonic,
 	};
 }
