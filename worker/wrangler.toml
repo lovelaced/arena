@@ -1,0 +1,14 @@
+name = "arena-gatekeeper"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Non-secret config. Secrets are set with `wrangler secret put`:
+#   wrangler secret put DISCORD_CLIENT_SECRET
+#   wrangler secret put INVITER_SEED        # 0x… 32-byte sr25519 mini-secret of a crew member
+#   wrangler secret put STATE_SECRET        # any long random string (HMAC key for OAuth state)
+[vars]
+DISCORD_CLIENT_ID = "set-me"
+DISCORD_GUILD_ID = "set-me"
+ARENA_RPC = "ws://127.0.0.1:9944"
+APP_URL = "http://localhost:5173"
