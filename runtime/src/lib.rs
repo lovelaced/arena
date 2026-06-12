@@ -304,6 +304,25 @@ mod runtime {
 	pub type CumulusXcm = cumulus_pallet_xcm;
 	#[runtime::pallet_index(33)]
 	pub type MessageQueue = pallet_message_queue;
+
+	// Collectibles & off-chain messaging.
+	#[runtime::pallet_index(40)]
+	pub type Nfts = pallet_nfts;
+	#[runtime::pallet_index(41)]
+	pub type Statement = pallet_statement;
+
+	// The arena. Crew first (membership), Seasons second (every game scores
+	// through it), then the games.
+	#[runtime::pallet_index(50)]
+	pub type Crew = pallet_arena_crew;
+	#[runtime::pallet_index(51)]
+	pub type Seasons = pallet_arena_seasons;
+	#[runtime::pallet_index(52)]
+	pub type Wall = pallet_arena_wall;
+	#[runtime::pallet_index(53)]
+	pub type Duels = pallet_arena_duels;
+	#[runtime::pallet_index(54)]
+	pub type Dares = pallet_arena_dares;
 }
 
 #[docify::export(register_validate_block)]

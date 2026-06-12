@@ -6,7 +6,15 @@ edition = "2021"
 
 [workspace]
 default-members = ["runtime"]
-members = ["runtime"]
+members = [
+	"pallets/common",
+	"pallets/crew",
+	"pallets/dares",
+	"pallets/duels",
+	"pallets/seasons",
+	"pallets/wall",
+	"runtime",
+]
 resolver = "2"
 
 [workspace.lints.rust]
@@ -49,6 +57,13 @@ zero-prefixed-literal = { level = "allow", priority = 2 }
 
 [workspace.dependencies]
 arena-runtime = { path = "./runtime", default-features = false }
+arena-common = { path = "./pallets/common", default-features = false }
+pallet-arena-crew = { path = "./pallets/crew", default-features = false }
+pallet-arena-dares = { path = "./pallets/dares", default-features = false }
+pallet-arena-duels = { path = "./pallets/duels", default-features = false }
+pallet-arena-seasons = { path = "./pallets/seasons", default-features = false }
+pallet-arena-wall = { path = "./pallets/wall", default-features = false }
+sp-statement-store = { version = "27.0.0", default-features = false }
 codec = { version = "3.7.5", default-features = false, package = "parity-scale-codec" }
 docify = { version = "0.2.9" }
 log = { version = "0.4.22", default-features = false }

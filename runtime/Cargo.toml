@@ -15,12 +15,18 @@ targets = ["x86_64-unknown-linux-gnu"]
 workspace = true
 
 [dependencies]
+arena-common.workspace = true
 codec = { features = ["derive"], workspace = true }
 cumulus-pallet-parachain-system.workspace = true
 docify = { workspace = true }
 hex-literal = { optional = true, workspace = true, default-features = true }
 log = { workspace = true }
-polkadot-sdk = { workspace = true, features = ["assets-common", "cumulus-pallet-aura-ext", "cumulus-pallet-session-benchmarking", "cumulus-pallet-weight-reclaim", "cumulus-pallet-xcm", "cumulus-pallet-xcmp-queue", "cumulus-primitives-aura", "cumulus-primitives-core", "cumulus-primitives-utility", "pallet-aura", "pallet-authorship", "pallet-balances", "pallet-collator-selection", "pallet-message-queue", "pallet-session", "pallet-sudo", "pallet-timestamp", "pallet-transaction-payment", "pallet-transaction-payment-rpc-runtime-api", "pallet-xcm", "parachains-common", "polkadot-parachain-primitives", "polkadot-runtime-common", "runtime", "staging-parachain-info", "staging-xcm", "staging-xcm-builder", "staging-xcm-executor"], default-features = false }
+pallet-arena-crew.workspace = true
+pallet-arena-dares.workspace = true
+pallet-arena-duels.workspace = true
+pallet-arena-seasons.workspace = true
+pallet-arena-wall.workspace = true
+polkadot-sdk = { workspace = true, features = ["assets-common", "cumulus-pallet-aura-ext", "cumulus-pallet-session-benchmarking", "cumulus-pallet-weight-reclaim", "cumulus-pallet-xcm", "cumulus-pallet-xcmp-queue", "cumulus-primitives-aura", "cumulus-primitives-core", "cumulus-primitives-utility", "pallet-aura", "pallet-authorship", "pallet-balances", "pallet-collator-selection", "pallet-message-queue", "pallet-nfts", "pallet-session", "pallet-statement", "pallet-sudo", "pallet-timestamp", "pallet-transaction-payment", "pallet-transaction-payment-rpc-runtime-api", "pallet-xcm", "parachains-common", "polkadot-parachain-primitives", "polkadot-runtime-common", "runtime", "sp-statement-store", "staging-parachain-info", "staging-xcm", "staging-xcm-builder", "staging-xcm-executor"], default-features = false }
 scale-info = { features = ["derive"], workspace = true }
 serde_json = { workspace = true, default-features = false, features = ["alloc"] }
 smallvec = { workspace = true, default-features = true }
@@ -32,9 +38,15 @@ substrate-wasm-builder = { optional = true, workspace = true, default-features =
 [features]
 default = ["std"]
 std = [
+	"arena-common/std",
 	"codec/std",
 	"cumulus-pallet-parachain-system/std",
 	"log/std",
+	"pallet-arena-crew/std",
+	"pallet-arena-dares/std",
+	"pallet-arena-duels/std",
+	"pallet-arena-seasons/std",
+	"pallet-arena-wall/std",
 	"polkadot-sdk/std",
 	"scale-info/std",
 	"serde_json/std",
@@ -43,10 +55,20 @@ std = [
 runtime-benchmarks = [
 	"cumulus-pallet-parachain-system/runtime-benchmarks",
 	"hex-literal",
+	"pallet-arena-crew/runtime-benchmarks",
+	"pallet-arena-dares/runtime-benchmarks",
+	"pallet-arena-duels/runtime-benchmarks",
+	"pallet-arena-seasons/runtime-benchmarks",
+	"pallet-arena-wall/runtime-benchmarks",
 	"polkadot-sdk/runtime-benchmarks",
 ]
 try-runtime = [
 	"cumulus-pallet-parachain-system/try-runtime",
+	"pallet-arena-crew/try-runtime",
+	"pallet-arena-dares/try-runtime",
+	"pallet-arena-duels/try-runtime",
+	"pallet-arena-seasons/try-runtime",
+	"pallet-arena-wall/try-runtime",
 	"polkadot-sdk/try-runtime",
 ]
 

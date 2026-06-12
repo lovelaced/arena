@@ -1,0 +1,31 @@
+[package]
+name = "pallet-arena-crew"
+description = "Invite-only crew roster: membership, nicknames, and statement-store allowances."
+version = "0.1.0"
+license = "MIT-0"
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+arena-common.workspace = true
+codec = { features = ["derive"], workspace = true }
+frame = { workspace = true, features = ["runtime"] }
+scale-info = { features = ["derive"], workspace = true }
+sp-statement-store.workspace = true
+
+[features]
+default = ["std"]
+std = [
+	"arena-common/std",
+	"codec/std",
+	"frame/std",
+	"scale-info/std",
+	"sp-statement-store/std",
+]
+runtime-benchmarks = ["frame/runtime-benchmarks"]
+try-runtime = ["frame/try-runtime"]

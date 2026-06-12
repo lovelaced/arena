@@ -59,12 +59,17 @@ use xcm::latest::prelude::{AssetId, BodyId};
 // Local module imports
 use super::{
 	weights::{BlockExecutionWeight, ExtrinsicBaseWeight, RocksDbWeight},
-	AccountId, Aura, Balance, Balances, Block, BlockNumber, CollatorSelection, ConsensusHook, Hash,
-	MessageQueue, Nonce, PalletInfo, ParachainSystem, Runtime, RuntimeCall, RuntimeEvent,
-	RuntimeFreezeReason, RuntimeHoldReason, RuntimeOrigin, RuntimeTask, Session, SessionKeys,
-	System, WeightToFee, XcmpQueue, AVERAGE_ON_INITIALIZE_RATIO, CENTS, EXISTENTIAL_DEPOSIT, HOURS,
-	MAXIMUM_BLOCK_WEIGHT, MICRO_UNIT, NORMAL_DISPATCH_RATIO, SLOT_DURATION, VERSION,
+	AccountId, Aura, Balance, Balances, Block, BlockNumber, CollatorSelection, ConsensusHook,
+	Crew, Hash, MessageQueue, Nonce, PalletInfo, ParachainSystem, Runtime, RuntimeCall,
+	RuntimeEvent, RuntimeFreezeReason, RuntimeHoldReason, RuntimeOrigin, RuntimeTask, Seasons,
+	Session, SessionKeys, Signature, System, WeightToFee, XcmpQueue,
+	AVERAGE_ON_INITIALIZE_RATIO, CENTS, DAYS, EXISTENTIAL_DEPOSIT, HOURS, MAXIMUM_BLOCK_WEIGHT,
+	MICRO_UNIT, MILLI_UNIT, NORMAL_DISPATCH_RATIO, SLOT_DURATION, UNIT, VERSION,
 };
+use frame_support::traits::AsEnsureOriginWithArg;
+use frame_system::EnsureSigned;
+use pallet_nfts::PalletFeatures;
+use sp_runtime::traits::Verify;
 use xcm_config::{RelayLocation, XcmOriginToTransactDispatchOrigin};
 
 parameter_types! {
@@ -339,4 +344,118 @@ impl pallet_collator_selection::Config for Runtime {
 	type ValidatorIdOf = pallet_collator_selection::IdentityCollator;
 	type ValidatorRegistration = Session;
 	type WeightInfo = ();
+}
+
+parameter_types! {
+	pub NftsPalletFeatures: PalletFeatures = PalletFeatures::all_enabled();
+	// Friendly deposits: enough to discourage state spam, cheap enough to play with.
+	pub const NftsCollectionDeposit: Balance = UNIT;
+	pub const NftsItemDeposit: Balance = 10 * MILLI_UNIT;
+	pub const NftsMetadataDepositBase: Balance = 10 * MILLI_UNIT;
+	pub const NftsAttributeDepositBase: Balance = 10 * MILLI_UNIT;
+	pub const NftsDepositPerByte: Balance = 100 * MICRO_UNIT;
+	pub const NftsMaxDeadlineDuration: BlockNumber = 12 * 30 * DAYS;
+}
+
+/// Badge & trophy collections, mintable by any crew-funded account.
+impl pallet_nfts::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type CollectionId = u32;
+	type ItemId = u32;
+	type Currency = Balances;
+	type CreateOrigin = AsEnsureOriginWithArg<EnsureSigned<AccountId>>;
+	type ForceOrigin = EnsureRoot<AccountId>;
+	type Locker = ();
+	type CollectionDeposit = NftsCollectionDeposit;
+	type ItemDeposit = NftsItemDeposit;
+	type MetadataDepositBase = NftsMetadataDepositBase;
+	type AttributeDepositBase = NftsAttributeDepositBase;
+	type DepositPerByte = NftsDepositPerByte;
+	type StringLimit = ConstU32<256>;
+	type KeyLimit = ConstU32<64>;
+	type ValueLimit = ConstU32<256>;
+	type ApprovalsLimit = ConstU32<20>;
+	type ItemAttributesApprovalsLimit = ConstU32<30>;
+	type MaxTips = ConstU32<10>;
+	type MaxDeadlineDuration = NftsMaxDeadlineDuration;
+	type MaxAttributesPerCall = ConstU32<10>;
+	type Features = NftsPalletFeatures;
+	type OffchainSignature = Signature;
+	type OffchainPublic = <Signature as Verify>::Signer;
+	type WeightInfo = pallet_nfts::weights::SubstrateWeight<Runtime>;
+	#[cfg(feature = "runtime-benchmarks")]
+	type Helper = ();
+	type BlockNumberProvider = System;
+}
+
+parameter_types! {
+	pub const StatementCost: Balance = UNIT;
+	pub const StatementByteCost: Balance = 100 * MICRO_UNIT;
+}
+
+/// Event sink + offchain worker that pushes runtime-emitted statements into the
+/// node's statement store. Per-account allowances are granted by the Crew
+/// pallet at the well-known `:statement_allowance:` keys.
+impl pallet_statement::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type Currency = Balances;
+	type StatementCost = StatementCost;
+	type ByteCost = StatementByteCost;
+	type MinAllowedStatements = ConstU32<4>;
+	type MaxAllowedStatements = ConstU32<256>;
+	type MinAllowedBytes = ConstU32<4096>;
+	type MaxAllowedBytes = ConstU32<{ 1024 * 1024 }>;
+}
+
+impl pallet_arena_crew::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type MaxNickLen = ConstU32<32>;
+	type MaxMembers = ConstU32<64>;
+	// Statement-store allowance per member: plenty for chat & game signaling.
+	type StatementCount = ConstU32<256>;
+	type StatementBytes = ConstU32<{ 1024 * 1024 }>;
+}
+
+parameter_types! {
+	pub const SeasonLength: BlockNumber = 30 * DAYS;
+	pub const WallPostFee: Balance = 5 * UNIT;
+}
+
+impl pallet_arena_seasons::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type SeasonLength = SeasonLength;
+	type MaxMottoLen = ConstU32<64>;
+}
+
+impl pallet_arena_wall::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type Currency = Balances;
+	type Crew = Crew;
+	type Scoreboard = Seasons;
+	type Crown = Seasons;
+	type MaxPostLen = ConstU32<280>;
+	type PostFee = WallPostFee;
+}
+
+impl pallet_arena_duels::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type Currency = Balances;
+	type RuntimeHoldReason = RuntimeHoldReason;
+	type Crew = Crew;
+	type Scoreboard = Seasons;
+	type PhaseTimeout = ConstU32<{ 1 * DAYS }>;
+	type WinPoints = ConstU32<3>;
+}
+
+impl pallet_arena_dares::Config for Runtime {
+	type RuntimeEvent = RuntimeEvent;
+	type Currency = Balances;
+	type RuntimeHoldReason = RuntimeHoldReason;
+	type Crew = Crew;
+	type Scoreboard = Seasons;
+	type MaxDareLen = ConstU32<256>;
+	type MaxProofLen = ConstU32<512>;
+	type ProofTimeout = ConstU32<{ 7 * DAYS }>;
+	type VoteWindow = ConstU32<{ 2 * DAYS }>;
+	type DarePoints = ConstU32<5>;
 }

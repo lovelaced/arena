@@ -504,13 +504,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3d036a3c4ab069c7b410a2ce876bd74808d2d0888a82667669f8e783a898bf1"
 
 [[package]]
+name = "arena-common"
+version = "0.1.0"
+dependencies = [
+ "parity-scale-codec",
+ "scale-info",
+]
+
+[[package]]
 name = "arena-runtime"
 version = "0.1.0"
 dependencies = [
+ "arena-common",
  "cumulus-pallet-parachain-system",
  "docify",
  "hex-literal",
  "log",
+ "pallet-arena-crew",
+ "pallet-arena-dares",
+ "pallet-arena-duels",
+ "pallet-arena-seasons",
+ "pallet-arena-wall",
  "parity-scale-codec",
  "polkadot-sdk",
  "scale-info",
@@ -8353,6 +8367,57 @@ dependencies = [
  "sp-crypto-hashing",
  "sp-io",
  "sp-runtime",
+]
+
+[[package]]
+name = "pallet-arena-crew"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
+ "sp-statement-store",
+]
+
+[[package]]
+name = "pallet-arena-dares"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
+]
+
+[[package]]
+name = "pallet-arena-duels"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
+]
+
+[[package]]
+name = "pallet-arena-seasons"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
+]
+
+[[package]]
+name = "pallet-arena-wall"
+version = "0.1.0"
+dependencies = [
+ "arena-common",
+ "parity-scale-codec",
+ "polkadot-sdk-frame",
+ "scale-info",
 ]
 
 [[package]]
