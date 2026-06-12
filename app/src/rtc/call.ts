@@ -37,6 +37,7 @@ export interface PeerView {
 	pubkey: string;
 	streams: MediaStream[];
 	state: RTCPeerConnectionState;
+	speaking: boolean;
 }
 
 export interface CallState {
@@ -44,6 +45,8 @@ export interface CallState {
 	micOn: boolean;
 	camOn: boolean;
 	sharing: boolean;
+	deafened: boolean;
+	speaking: boolean;
 	peers: PeerView[];
 	local?: MediaStream;
 	localScreen?: MediaStream;
@@ -54,6 +57,38 @@ interface Peer {
 	streams: Map<string, MediaStream>;
 	makingOffer: boolean;
 	polite: boolean;
+	analyser?: AnalyserNode;
+	speaking: boolean;
+}
+
+/// RMS-threshold speaking detector shared by local + remote streams.
+class Meter {
+	private ctx = new AudioContext();
+	private buf = new Uint8Array(512);
+
+	attach(stream: MediaStream): AnalyserNode | undefined {
+		if (stream.getAudioTracks().length === 0) return undefined;
+		const src = this.ctx.createMediaStreamSource(stream);
+		const analyser = this.ctx.createAnalyser();
+		analyser.fftSize = 512;
+		src.connect(analyser);
+		return analyser;
+	}
+
+	loud(analyser?: AnalyserNode): boolean {
+		if (!analyser) return false;
+		analyser.getByteTimeDomainData(this.buf as Uint8Array<ArrayBuffer>);
+		let sum = 0;
+		for (let i = 0; i < this.buf.length; i++) {
+			const v = (this.buf[i] - 128) / 128;
+			sum += v * v;
+		}
+		return Math.sqrt(sum / this.buf.length) > 0.04;
+	}
+
+	resume(): void {
+		void this.ctx.resume().catch(() => {});
+	}
 }
 
 export class CallRoom {
@@ -65,6 +100,11 @@ export class CallRoom {
 	private joined = false;
 	private micOn = true;
 	private camOn = false;
+	private deafened = false;
+	private meter = new Meter();
+	private localAnalyser?: AnalyserNode;
+	private localSpeaking = false;
+	private speakTimer?: ReturnType<typeof setInterval>;
 	private listeners = new Set<(s: CallState) => void>();
 	private me: string;
 
@@ -93,12 +133,15 @@ export class CallRoom {
 			micOn: this.micOn,
 			camOn: this.camOn,
 			sharing: !!this.screen,
+			deafened: this.deafened,
+			speaking: this.localSpeaking,
 			local: this.local,
 			localScreen: this.screen,
 			peers: [...this.peers.entries()].map(([pubkey, p]) => ({
 				pubkey,
 				streams: [...p.streams.values()],
 				state: p.pc.connectionState,
+				speaking: p.speaking,
 			})),
 		};
 	}
@@ -114,6 +157,9 @@ export class CallRoom {
 		if (this.joined) return;
 		this.local = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
 		this.joined = true;
+		this.meter.resume();
+		this.localAnalyser = this.meter.attach(this.local);
+		this.speakTimer = setInterval(() => this.pollSpeaking(), 250);
 
 		await this.client.subscribe([this.presenceTopic], (stmts) => this.onPresence(stmts));
 		await this.client.subscribe([this.signalTopic], (stmts) => this.onSignals(stmts));
@@ -123,9 +169,32 @@ export class CallRoom {
 		this.emit();
 	}
 
+	private pollSpeaking(): void {
+		let changed = false;
+		const localNow = this.micOn && this.meter.loud(this.localAnalyser);
+		if (localNow !== this.localSpeaking) {
+			this.localSpeaking = localNow;
+			changed = true;
+		}
+		for (const p of this.peers.values()) {
+			const now = this.meter.loud(p.analyser);
+			if (now !== p.speaking) {
+				p.speaking = now;
+				changed = true;
+			}
+		}
+		if (changed) this.emit();
+	}
+
+	toggleDeafen(): void {
+		this.deafened = !this.deafened;
+		this.emit();
+	}
+
 	async leave(): Promise<void> {
 		this.joined = false;
 		clearInterval(this.presenceTimer);
+		clearInterval(this.speakTimer);
 		await this.sendSignal({ t: "bye", from: this.me, seq: nowSecs() }).catch(() => {});
 		await this.publishPresence(false).catch(() => {});
 		for (const p of this.peers.values()) p.pc.close();
@@ -240,14 +309,23 @@ export class CallRoom {
 		let peer = this.peers.get(remote);
 		if (peer) return peer;
 		const pc = new RTCPeerConnection(STUN);
-		peer = { pc, streams: new Map(), makingOffer: false, polite: this.me > remote };
+		peer = {
+			pc,
+			streams: new Map(),
+			makingOffer: false,
+			polite: this.me > remote,
+			speaking: false,
+		};
 		this.peers.set(remote, peer);
 
 		this.local?.getTracks().forEach((t) => pc.addTrack(t, this.local!));
 		this.screen?.getTracks().forEach((t) => pc.addTrack(t, this.screen!));
 
 		pc.ontrack = (ev) => {
-			for (const stream of ev.streams) peer!.streams.set(stream.id, stream);
+			for (const stream of ev.streams) {
+				peer!.streams.set(stream.id, stream);
+				if (!peer!.analyser) peer!.analyser = this.meter.attach(stream);
+			}
 			this.emit();
 		};
 		pc.onicecandidate = (ev) =>

@@ -68,6 +68,18 @@ export interface BoardRow {
 	points: bigint;
 }
 
+export type GameKind = "Duel" | "DuelForfeit" | "Dare" | "Chicken" | "Bet";
+
+export interface HistoryRecord {
+	id: bigint;
+	kind: GameKind;
+	winner: string;
+	loser?: string;
+	amount: bigint;
+	season: number;
+	block: number;
+}
+
 export type MarketStateTag = "Open" | "Settled" | "Voided";
 
 export interface MarketView {
@@ -92,6 +104,7 @@ export interface ArenaSnapshot {
 	markets: MarketView[];
 	oracle?: string;
 	board: BoardRow[];
+	history: HistoryRecord[];
 	season: number;
 	crown?: { holder: string; season: number };
 	motto?: string;
@@ -118,6 +131,7 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		duelEntries,
 		marketEntries,
 		oracleRaw,
+		historyEntries,
 		season,
 		crownRaw,
 		mottoRaw,
@@ -132,6 +146,7 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		api.query.Duels.Duels.getEntries(),
 		api.query.Book.Markets.getEntries(),
 		api.query.Book.Oracle.getValue(),
+		api.query.Seasons.History.getEntries(),
 		api.query.Seasons.CurrentSeason.getValue(),
 		api.query.Seasons.Crown.getValue(),
 		api.query.Seasons.ChainMotto.getValue(),
@@ -225,6 +240,21 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 	);
 	markets.sort((a, b) => Number(b.id - a.id));
 
+	const history: HistoryRecord[] = historyEntries
+		.map(({ keyArgs, value }: any) => {
+			const [result, recSeason, block] = value;
+			return {
+				id: BigInt(keyArgs[0]),
+				kind: result.kind.type as GameKind,
+				winner: result.winner as string,
+				loser: (result.loser as string | undefined) ?? undefined,
+				amount: BigInt(result.amount),
+				season: Number(recSeason),
+				block: Number(block),
+			};
+		})
+		.sort((a: HistoryRecord, b: HistoryRecord) => Number(b.id - a.id));
+
 	const pointEntries = await api.query.Seasons.Points.getEntries(Number(season));
 	const board: BoardRow[] = pointEntries
 		.map(({ keyArgs, value }: any) => ({
@@ -242,6 +272,7 @@ export async function fetchSnapshot(me: string): Promise<ArenaSnapshot> {
 		markets,
 		oracle: oracleRaw as string | undefined,
 		board,
+		history,
 		season: Number(season),
 		crown: crownRaw ? { holder: crownRaw[0] as string, season: Number(crownRaw[1]) } : undefined,
 		motto: mottoRaw !== undefined ? asText(mottoRaw) : undefined,

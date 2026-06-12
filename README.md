@@ -32,13 +32,15 @@ for); keys live in each member's browser; nobody runs a wallet extension.
 
 ## Features
 
-- **The den** — Voice and video calls, screen sharing, and text channels. WebRTC media is peer-to-peer encrypted; signaling and chat are sr25519-signed statements gossiped by your own chain. No Discord, no servers, no accounts.
+- **The den** — Voice, video, and screen sharing with speaking indicators and deafen; text channels you create yourself, DMs, replies, reactions, @mentions, typing indicators, and unread badges. WebRTC media is peer-to-peer encrypted; signaling and chat are sr25519-signed statements gossiped by your own chain. No Discord, no servers, no accounts.
 - **Watch parties** — Every open market gets a channel: shared screen, live implied odds, and a bet slip in one view. Bet the CS final while you watch it together.
 - **The book** — Parimutuel betting on anything. No house, no odds-maker: losers' pools split among winners pro-rata, settled by the crew's oracle bot.
 - **The Wall** — Burn 5 BRAGGOT to carve a message into chain state forever. Reactions score points; the reigning champion pins the best burn.
 - **Dares with bounties** — Lock a bounty, deliver proof before the deadline, or get a `ChickenedOut` event on your permanent record. Disputes go to a crew vote.
 - **Provably fair duels** — RPS and coin flips with held stakes. Commit-reveal hashing means nobody moves second; stalling forfeits your stake.
 - **Seasons & the crown** — Monthly leaderboard across every game. The champion gets real on-chain power: set the chain's motto, pin the wall.
+- **The record** — Every settled duel, dare, forfeit, and winning bet is chronicled in chain state: per-member win/loss tallies and a feed of who beat whom, for how much.
+- **CS2 auto-markets** — A cron oracle opens books for upcoming Counter-Strike matches and settles them from real results (PandaScore-backed).
 - **Discord-gated, self-custodied** — A Cloudflare Worker verifies your server membership and spends an on-chain invite; your browser generates the key and signs everything itself.
 
 ## Quick Start
@@ -136,9 +138,10 @@ touches a server — it's standard peer-to-peer DTLS-SRTP.
 
 - [x] Runtime + six game pallets, exercised live on a dev node
 - [x] Clubhouse app + Discord gatekeeper, validated against the chain
-- [x] The den: chat + calls + screen share over the chain's statement store
+- [x] The den: channels, DMs, replies/reactions/mentions, presence, calls + screen share over the chain's statement store
+- [x] On-chain chronicle: who won what, straight from state
+- [x] CS2 oracle (set `PANDASCORE_TOKEN` + KV binding to activate)
 - [ ] TURN relay for hostile NATs (coturn on the collator box)
-- [ ] Esports oracle automation (auto-settle Counter-Strike markets)
 - [ ] Zombienet run against a local relay; pallet unit tests
 - [ ] Polkadot app integration: arena as a sandboxed product with sponsored statement slots (People-chain store)
 - [ ] pallet-revive + precompiles: Solidity side-bet bots over verified game data

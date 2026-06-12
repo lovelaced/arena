@@ -1,6 +1,22 @@
 import { useState } from "react";
 import type { Ctx } from "../App";
-import { txs } from "../chain/arena";
+import { fmtBraggot, txs, type GameKind } from "../chain/arena";
+
+const KIND_LABEL: Record<GameKind, (w: string, l: string | undefined, amt: string) => string> = {
+	Duel: (w, l, amt) => `${w} beat ${l} in a duel (+${amt})`,
+	DuelForfeit: (w, l, amt) => `${l} chickened out of a duel — ${w} collected ${amt}`,
+	Dare: (w, l, amt) => `${w} completed ${l}'s dare (+${amt})`,
+	Chicken: (w, l, amt) => `${l} blew a dare deadline (${amt} bounty survived, shame logged)`,
+	Bet: (w, _l, amt) => `${w} called it on the book (+${amt})`,
+};
+
+const KIND_ICON: Record<GameKind, string> = {
+	Duel: "⚔️",
+	DuelForfeit: "🐔",
+	Dare: "🎯",
+	Chicken: "🐔",
+	Bet: "🎰",
+};
 
 export function Board({ ctx }: { ctx: Ctx }) {
 	const { id, snap, run, busy, nickOf } = ctx;
@@ -71,6 +87,47 @@ export function Board({ ctx }: { ctx: Ctx }) {
 					</div>
 				</div>
 			)}
+
+			<h2 className="section-title" style={{ marginTop: "2rem" }}>
+				the record <small>last {snap.history.length} settled results, straight from chain state</small>
+			</h2>
+
+			{snap.history.length > 0 && (
+				<div className="wl-strip">
+					{[...snap.members.values()]
+						.map((m) => {
+							const w = snap.history.filter((h) => h.winner === m.address).length;
+							const l = snap.history.filter((h) => h.loser === m.address).length;
+							return { nick: m.nickname, w, l };
+						})
+						.filter((r) => r.w + r.l > 0)
+						.sort((a, b) => b.w - a.w)
+						.map((r) => (
+							<span key={r.nick} className="wl-chip">
+								<b>{r.nick}</b> {r.w}W–{r.l}L
+							</span>
+						))}
+				</div>
+			)}
+
+			{snap.history.length === 0 && (
+				<div className="empty">no results yet. play something.</div>
+			)}
+			{snap.history.map((h) => (
+				<div key={String(h.id)} className="record-row">
+					<span className="record-icon">{KIND_ICON[h.kind]}</span>
+					<span className="record-text">
+						{KIND_LABEL[h.kind](
+							nickOf(h.winner),
+							h.loser ? nickOf(h.loser) : undefined,
+							`${fmtBraggot(h.amount)} BRAG`,
+						)}
+					</span>
+					<span className="record-meta">
+						s{h.season + 1} · block {h.block}
+					</span>
+				</div>
+			))}
 		</section>
 	);
 }
