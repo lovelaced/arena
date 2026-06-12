@@ -22,7 +22,7 @@ mod tests;
 
 #[frame::pallet]
 pub mod pallet {
-	use arena_common::{AwardPoints, CrewInterface, PointsReason};
+	use arena_common::{AwardPoints, CrewInterface, GameKind, GameResult, PointsReason, RecordResult};
 	use frame::prelude::{fungible::MutateHold as _, *};
 
 	pub type BalanceOf<T> =
@@ -46,6 +46,9 @@ pub mod pallet {
 
 		/// Points sink.
 		type Scoreboard: AwardPoints<Self::AccountId>;
+
+		/// History sink: who beat whom.
+		type Chronicle: RecordResult<Self::AccountId>;
 
 		/// Blocks each phase may take before `claim_timeout` applies.
 		#[pallet::constant]
@@ -405,6 +408,12 @@ pub mod pallet {
 						Fortitude::Polite,
 					)?;
 					T::Scoreboard::award(w, T::WinPoints::get(), PointsReason::DuelWon);
+					T::Chronicle::record(GameResult {
+						kind: GameKind::Duel,
+						winner: w.clone(),
+						loser: Some(loser.clone()),
+						amount: duel.stake.saturated_into(),
+					});
 				},
 				None => {
 					T::Currency::release(&reason, &duel.challenger, duel.stake, Precision::Exact)?;
@@ -432,6 +441,12 @@ pub mod pallet {
 				Fortitude::Polite,
 			)?;
 			T::Scoreboard::award(claimant, T::WinPoints::get(), PointsReason::DuelWon);
+			T::Chronicle::record(GameResult {
+				kind: GameKind::DuelForfeit,
+				winner: claimant.clone(),
+				loser: Some(staller_acc.clone()),
+				amount: duel.stake.saturated_into(),
+			});
 			Ok(staller_acc.clone())
 		}
 	}

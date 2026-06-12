@@ -27,7 +27,7 @@ mod tests;
 
 #[frame::pallet]
 pub mod pallet {
-	use arena_common::{AwardPoints, CrewInterface, PointsReason};
+	use arena_common::{AwardPoints, CrewInterface, GameKind, GameResult, PointsReason, RecordResult};
 	use frame::prelude::{
 		fungible::{Mutate as _, MutateHold as _},
 		*,
@@ -54,6 +54,9 @@ pub mod pallet {
 
 		/// Points sink.
 		type Scoreboard: AwardPoints<Self::AccountId>;
+
+		/// History sink.
+		type Chronicle: RecordResult<Self::AccountId>;
 
 		/// Escrow account derivation.
 		#[pallet::constant]
@@ -348,6 +351,12 @@ pub mod pallet {
 						Self::deposit_event(Event::Paid { id, who: who.clone(), amount: cut });
 					}
 					T::Scoreboard::award(who, T::WinPoints::get(), PointsReason::MatchWon);
+					T::Chronicle::record(GameResult {
+						kind: GameKind::Bet,
+						winner: who.clone(),
+						loser: None,
+						amount: cut.saturated_into(),
+					});
 				}
 				Self::deposit_event(Event::MarketSettled {
 					id,

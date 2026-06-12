@@ -23,7 +23,7 @@ mod tests;
 
 #[frame::pallet]
 pub mod pallet {
-	use arena_common::{AwardPoints, CrewInterface, PointsReason};
+	use arena_common::{AwardPoints, CrewInterface, GameKind, GameResult, PointsReason, RecordResult};
 	use frame::prelude::{fungible::MutateHold as _, *};
 
 	pub type BalanceOf<T> =
@@ -47,6 +47,9 @@ pub mod pallet {
 
 		/// Points sink.
 		type Scoreboard: AwardPoints<Self::AccountId>;
+
+		/// History sink.
+		type Chronicle: RecordResult<Self::AccountId>;
 
 		/// Maximum dare description length.
 		#[pallet::constant]
@@ -388,6 +391,13 @@ pub mod pallet {
 				}
 			})?;
 			let daredevil = chicken.expect("set in successful mutate; qed");
+			let dare = Dares::<T>::get(id).expect("mutate succeeded, dare exists; qed");
+			T::Chronicle::record(GameResult {
+				kind: GameKind::Chicken,
+				winner: dare.creator,
+				loser: Some(daredevil.clone()),
+				amount: dare.bounty.saturated_into(),
+			});
 			Self::deposit_event(Event::ChickenedOut { id, daredevil });
 			Ok(())
 		}
@@ -405,6 +415,12 @@ pub mod pallet {
 				Fortitude::Polite,
 			)?;
 			T::Scoreboard::award(daredevil, T::DarePoints::get(), PointsReason::DareCompleted);
+			T::Chronicle::record(GameResult {
+				kind: GameKind::Dare,
+				winner: daredevil.clone(),
+				loser: Some(dare.creator.clone()),
+				amount: dare.bounty.saturated_into(),
+			});
 			Ok(())
 		}
 	}

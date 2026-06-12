@@ -14,8 +14,9 @@
 /// spends one invite.
 
 import { inviteOnChain } from "./arena";
+import { syncCs2, type Cs2Env } from "./cs2";
 
-export interface Env {
+export interface Env extends Cs2Env {
 	DISCORD_CLIENT_ID: string;
 	DISCORD_CLIENT_SECRET: string;
 	DISCORD_GUILD_ID: string;
@@ -137,10 +138,21 @@ export default {
 				return handleLogin(req, env);
 			case "/callback":
 				return handleCallback(req, env);
+			case "/cs2/sync": {
+				// Manual trigger for the CS2 oracle (same job as the cron).
+				const log = await syncCs2(env).catch((e) => [`error: ${String(e)}`]);
+				return Response.json({ log });
+			}
 			case "/health":
 				return Response.json({ ok: true, service: "arena-gatekeeper" });
 			default:
 				return new Response("arena gatekeeper. see /login", { status: 404 });
 		}
+	},
+
+	/// Cron: keep the book stocked with real CS2 matches and settle results.
+	async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+		const log = await syncCs2(env).catch((e) => [`error: ${String(e)}`]);
+		for (const line of log) console.log("[cs2]", line);
 	},
 } satisfies ExportedHandler<Env>;

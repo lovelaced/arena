@@ -46,6 +46,40 @@ pub trait CrownHolder<AccountId> {
 	fn crown_holder() -> Option<AccountId>;
 }
 
+/// What kind of contest a chronicle record describes.
+#[derive(
+	Clone, Copy, PartialEq, Eq, Debug, Encode, Decode, DecodeWithMemTracking, TypeInfo, MaxEncodedLen,
+)]
+pub enum GameKind {
+	/// A duel settled; loser's stake moved.
+	Duel,
+	/// A duel won by timeout forfeit.
+	DuelForfeit,
+	/// A dare completed and paid.
+	Dare,
+	/// A dare's proof deadline blown; the daredevil chickened out.
+	Chicken,
+	/// A winning bet on the book; amount is the profit cut.
+	Bet,
+}
+
+/// One settled result for the permanent record. `amount` is in plancks
+/// (the chain-wide u128 balance).
+#[derive(
+	Clone, PartialEq, Eq, Debug, Encode, Decode, DecodeWithMemTracking, TypeInfo, MaxEncodedLen,
+)]
+pub struct GameResult<AccountId> {
+	pub kind: GameKind,
+	pub winner: AccountId,
+	pub loser: Option<AccountId>,
+	pub amount: u128,
+}
+
+/// Chronicle sink: who won what. Implemented by `pallet-arena-seasons`.
+pub trait RecordResult<AccountId> {
+	fn record(result: GameResult<AccountId>);
+}
+
 /// No-op implementations for tests and optional wiring.
 impl<A> AwardPoints<A> for () {
 	fn award(_: &A, _: u32, _: PointsReason) {}
@@ -54,4 +88,7 @@ impl<A> CrownHolder<A> for () {
 	fn crown_holder() -> Option<A> {
 		None
 	}
+}
+impl<A> RecordResult<A> for () {
+	fn record(_: GameResult<A>) {}
 }

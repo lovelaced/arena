@@ -443,6 +443,7 @@ impl pallet_arena_duels::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type Crew = Crew;
 	type Scoreboard = Seasons;
+	type Chronicle = Seasons;
 	type PhaseTimeout = ConstU32<{ 1 * DAYS }>;
 	type WinPoints = ConstU32<3>;
 }
@@ -453,6 +454,7 @@ impl pallet_arena_dares::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type Crew = Crew;
 	type Scoreboard = Seasons;
+	type Chronicle = Seasons;
 	type MaxDareLen = ConstU32<256>;
 	type MaxProofLen = ConstU32<512>;
 	type ProofTimeout = ConstU32<{ 7 * DAYS }>;
@@ -470,6 +472,7 @@ impl pallet_arena_book::Config for Runtime {
 	type RuntimeHoldReason = RuntimeHoldReason;
 	type Crew = Crew;
 	type Scoreboard = Seasons;
+	type Chronicle = Seasons;
 	type PalletId = BookPalletId;
 	type MaxTitleLen = ConstU32<128>;
 	type MaxOutcomeLen = ConstU32<32>;

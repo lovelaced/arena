@@ -16,7 +16,7 @@ mod tests;
 
 #[frame::pallet]
 pub mod pallet {
-	use arena_common::{AwardPoints, CrownHolder, PointsReason};
+	use arena_common::{AwardPoints, CrownHolder, GameResult, PointsReason, RecordResult};
 	use frame::prelude::*;
 
 	#[pallet::config]
@@ -61,6 +61,23 @@ pub mod pallet {
 	/// The champion's motto, displayed by frontends. Crown holder sets it.
 	#[pallet::storage]
 	pub type ChainMotto<T: Config> = StorageValue<_, Motto<T>, OptionQuery>;
+
+	/// How many chronicle records are kept before the oldest is pruned.
+	pub const HISTORY_KEEP: u64 = 512;
+
+	/// Monotonic id of the next chronicle record.
+	#[pallet::storage]
+	pub type NextRecordId<T: Config> = StorageValue<_, u64, ValueQuery>;
+
+	/// The permanent(ish) record: id → (result, season, block). The most
+	/// recent [`HISTORY_KEEP`] entries are retained.
+	#[pallet::storage]
+	pub type History<T: Config> = StorageMap<
+		_,
+		Twox64Concat,
+		u64,
+		(GameResult<T::AccountId>, u32, BlockNumberFor<T>),
+	>;
 
 	#[pallet::event]
 	#[pallet::generate_deposit(pub(super) fn deposit_event)]
@@ -184,6 +201,27 @@ pub mod pallet {
 	impl<T: Config> CrownHolder<T::AccountId> for Pallet<T> {
 		fn crown_holder() -> Option<T::AccountId> {
 			Crown::<T>::get().map(|(who, _)| who)
+		}
+	}
+
+	impl<T: Config> RecordResult<T::AccountId> for Pallet<T> {
+		fn record(result: GameResult<T::AccountId>) {
+			let id = NextRecordId::<T>::mutate(|n| {
+				let id = *n;
+				*n = n.saturating_add(1);
+				id
+			});
+			History::<T>::insert(
+				id,
+				(
+					result,
+					CurrentSeason::<T>::get(),
+					frame_system::Pallet::<T>::block_number(),
+				),
+			);
+			if id >= HISTORY_KEEP {
+				History::<T>::remove(id - HISTORY_KEEP);
+			}
 		}
 	}
 }

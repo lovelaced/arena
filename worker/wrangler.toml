@@ -7,8 +7,19 @@ compatibility_flags = ["nodejs_compat"]
 #   wrangler secret put DISCORD_CLIENT_SECRET
 #   wrangler secret put INVITER_SEED        # 0x… 32-byte sr25519 mini-secret of a crew member
 #   wrangler secret put STATE_SECRET        # any long random string (HMAC key for OAuth state)
+#   wrangler secret put PANDASCORE_TOKEN    # optional: enables the CS2 oracle
 [vars]
 DISCORD_CLIENT_ID = "set-me"
 DISCORD_GUILD_ID = "set-me"
 ARENA_RPC = "ws://127.0.0.1:9944"
 APP_URL = "http://localhost:5173"
+
+# CS2 oracle: match↔market mapping. Create with `wrangler kv namespace create CS2_KV`
+# and paste the id here.
+[[kv_namespaces]]
+binding = "CS2_KV"
+id = "set-me"
+
+# Check matches every 10 minutes.
+[triggers]
+crons = ["*/10 * * * *"]
