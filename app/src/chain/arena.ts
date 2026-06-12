@@ -301,6 +301,11 @@ export const txs = {
 		submit(arenaApi().tx.Crew.join({ nickname: toBytes(nickname) }), signer),
 	invite: (signer: PolkadotSigner, invitee: string) =>
 		submit(arenaApi().tx.Crew.invite({ invitee }), signer),
+	transfer: (signer: PolkadotSigner, dest: string, value: bigint) =>
+		submit(
+			arenaApi().tx.Balances.transfer_keep_alive({ dest: { type: "Id", value: dest }, value }),
+			signer,
+		),
 
 	post: (signer: PolkadotSigner, text: string) =>
 		submit(arenaApi().tx.Wall.post({ text: toBytes(text) }), signer),
@@ -372,6 +377,29 @@ export const txs = {
 		submit(arenaApi().tx.Book.settle({ id, winner }), signer),
 	voidMarket: (signer: PolkadotSigner, id: bigint) =>
 		submit(arenaApi().tx.Book.void({ id }), signer),
+};
+
+/// Human line for a chronicle record — shared by the ledger and the den ticker.
+export const describeRecord = (
+	h: HistoryRecord,
+	nickOf: (a: string) => string,
+	fmt: (v: bigint) => string = fmtBraggot,
+): { icon: string; text: string } => {
+	const w = nickOf(h.winner);
+	const l = h.loser ? nickOf(h.loser) : "";
+	const amt = `${fmt(h.amount)} BRAG`;
+	switch (h.kind) {
+		case "Duel":
+			return { icon: "⚔️", text: `${w} beat ${l} in a duel (+${amt})` };
+		case "DuelForfeit":
+			return { icon: "🐔", text: `${l} chickened out of a duel — ${w} collected ${amt}` };
+		case "Dare":
+			return { icon: "🎯", text: `${w} completed ${l}'s dare (+${amt})` };
+		case "Chicken":
+			return { icon: "🐔", text: `${l} blew a dare deadline (${amt} bounty survived)` };
+		case "Bet":
+			return { icon: "🎰", text: `${w} called it on the book (+${amt})` };
+	}
 };
 
 export const fmtBraggot = (v: bigint): string => {

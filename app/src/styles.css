@@ -796,3 +796,62 @@ button.act.danger { background: var(--blood); color: var(--chalk); }
 	.den { grid-template-columns: 170px 1fr; }
 	.den-members { display: none; }
 }
+
+/* action bar: betting omnipresent in the den */
+.action-bar {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	overflow-x: auto;
+	padding: 0.4rem 0.2rem 0.7rem;
+	border-bottom: 1px solid var(--line);
+	margin-bottom: 0.5rem;
+}
+.action-bar-label {
+	font-family: var(--mono);
+	font-size: 0.6rem;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--gold);
+	flex: 0 0 auto;
+}
+.action-chip {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.1rem;
+	background: rgba(212, 162, 60, 0.06);
+	border: 1px solid var(--line);
+	color: var(--chalk);
+	padding: 0.35rem 0.7rem;
+	cursor: pointer;
+	flex: 0 0 auto;
+	transition: border-color 0.15s;
+}
+.action-chip:hover, .action-chip.active { border-color: var(--gold); }
+.action-title { font-family: var(--display); font-size: 0.95rem; }
+.action-meta { font-family: var(--mono); font-size: 0.6rem; color: var(--gold-bright); letter-spacing: 0.06em; }
+
+/* on-chain system lines in the feed */
+.chat-sys {
+	font-family: var(--mono);
+	font-size: 0.72rem;
+	color: var(--chalk-dim);
+	letter-spacing: 0.04em;
+	padding: 0.25rem 0.4rem;
+	border-left: 2px solid var(--gold);
+	background: rgba(212, 162, 60, 0.04);
+	margin: 0.25rem 0;
+}
+.chat-sys-tag {
+	font-size: 0.55rem;
+	letter-spacing: 0.18em;
+	color: var(--gold);
+	border: 1px solid var(--gold);
+	padding: 0 0.3em;
+	margin-left: 0.6em;
+	text-transform: uppercase;
+	opacity: 0.8;
+}
+
+.sponsor-box { text-align: left; margin-top: 1.5rem; }

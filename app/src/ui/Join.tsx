@@ -9,8 +9,15 @@ export function Join({ ctx, vault }: { ctx: Ctx; vault?: boolean }) {
 	const [nickname, setNickname] = useState("");
 	const [showSecret, setShowSecret] = useState(false);
 	const [importing, setImporting] = useState("");
+	const [sponsee, setSponsee] = useState("");
 
 	const member = snap.myMembership;
+
+	const sponsor = (withGas: boolean) =>
+		void run("sponsor", async () => {
+			await txs.invite(id.signer, sponsee.trim());
+			if (withGas) await txs.transfer(id.signer, sponsee.trim(), 25_000_000_000_000n);
+		}).then(() => setSponsee(""));
 
 	return (
 		<section className="gatehouse">
@@ -32,6 +39,10 @@ export function Join({ ctx, vault }: { ctx: Ctx; vault?: boolean }) {
 							<a href={gateLoginUrl(id.address)}>
 								<button className="act">🎟 verify via discord</button>
 							</a>
+							<p className="bal-chip" style={{ marginTop: "1rem" }}>
+								no discord? membership is on-chain — any member can sponsor the
+								address above from their vault. this page will notice the invite.
+							</p>
 						</>
 					) : (
 						<>
@@ -84,6 +95,35 @@ export function Join({ ctx, vault }: { ctx: Ctx; vault?: boolean }) {
 							reveal recovery words
 						</button>
 					)}
+
+					<div className="card sponsor-box">
+						<div className="byline">
+							<span className="who">sponsor a friend</span>
+							<span>membership is a member-signed extrinsic — no gatekeeper needed</span>
+						</div>
+						<div className="row">
+							<input
+								value={sponsee}
+								placeholder="their arena address (5…)"
+								onChange={(e) => setSponsee(e.target.value)}
+							/>
+							<button
+								className="act narrow"
+								disabled={!sponsee.trim().startsWith("5") || !!busy}
+								onClick={() => sponsor(false)}
+							>
+								invite
+							</button>
+							<button
+								className="act narrow"
+								disabled={!sponsee.trim().startsWith("5") || !!busy}
+								onClick={() => sponsor(true)}
+								title="invite + 25 BRAGGOT from your balance for their fees"
+							>
+								invite +25 BRAG
+							</button>
+						</div>
+					</div>
 
 					<details style={{ marginTop: "1.5rem" }}>
 						<summary className="bal-chip" style={{ cursor: "pointer" }}>

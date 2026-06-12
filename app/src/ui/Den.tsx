@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Ctx } from "../App";
-import { fmtBraggot, parseBraggot, txs, type MarketView, type Member } from "../chain/arena";
+import {
+	describeRecord,
+	fmtBraggot,
+	parseBraggot,
+	txs,
+	type MarketView,
+	type Member,
+} from "../chain/arena";
 import { ARENA_RPC } from "../chain/client";
 import { CallRoom, type CallState } from "../rtc/call";
 import { ChatRoom, type ChatMessage, type ChatView } from "../rtc/chat";
@@ -130,6 +137,22 @@ export function Den({ ctx }: { ctx: Ctx }) {
 
 	const msgById = new Map(chat.messages.map((m) => [m.id, m]));
 
+	// #general gets the chain's pulse: chronicle records interleaved into the
+	// feed at their estimated wall-clock time (6s target block time).
+	type FeedItem =
+		| { kind: "msg"; at: number; m: (typeof chat.messages)[number] }
+		| { kind: "sys"; at: number; icon: string; text: string; key: string };
+	const nowSec = Math.floor(Date.now() / 1000);
+	const feed: FeedItem[] = chat.messages.map((m) => ({ kind: "msg", at: m.at, m }));
+	if (channel === "general") {
+		for (const h of snap.history) {
+			const at = nowSec - (snap.blockNumber - h.block) * 6;
+			const d = describeRecord(h, ctx.nickOf);
+			feed.push({ kind: "sys", at, icon: d.icon, text: d.text, key: `h${h.id}` });
+		}
+	}
+	feed.sort((a, b) => a.at - b.at);
+
 	return (
 		<section className="den">
 			<aside className="den-rail">
@@ -228,6 +251,35 @@ export function Den({ ctx }: { ctx: Ctx }) {
 					</div>
 				)}
 
+				{watchChannels.length > 0 && (
+					<div className="action-bar">
+						<span className="action-bar-label">live on the book</span>
+						{watchChannels.map(({ key, market }) => {
+							const total = market.pools.reduce((a, p) => a + p, 0n);
+							const best = market.pools.reduce(
+								(acc, p, i) =>
+									p > 0n && total > 0n && total / p > acc.x
+										? { x: total / p, label: market.outcomes[i] }
+										: acc,
+								{ x: 0n, label: "" },
+							);
+							return (
+								<button
+									key={key}
+									className={`action-chip ${channel === key ? "active" : ""}`}
+									onClick={() => setChannel(key)}
+								>
+									<span className="action-title">{market.title.split("—")[0].trim()}</span>
+									<span className="action-meta">
+										{fmtBraggot(total)} pot
+										{best.x > 1n ? ` · ${best.label} ×${String(best.x)}` : ""}
+									</span>
+								</button>
+							);
+						})}
+					</div>
+				)}
+
 				<div className="den-topbar">
 					<span className="den-chan-name">{channelLabel(channel)}</span>
 					{chat.typing.length > 0 && (
@@ -275,13 +327,29 @@ export function Den({ ctx }: { ctx: Ctx }) {
 				{activeMarket && <MarketInline ctx={ctx} m={activeMarket} />}
 
 				<div className="chat-feed" ref={feedRef}>
-					{chat.messages.length === 0 && (
+					{feed.length === 0 && (
 						<div className="empty">nothing yet. statements are signed — own your words.</div>
 					)}
-					{chat.messages.map((m, i) => {
-						const prev = chat.messages[i - 1];
+					{feed.map((item, i) => {
+						if (item.kind === "sys") {
+							return (
+								<div key={item.key} className="chat-sys">
+									<span>{item.icon}</span> {item.text}
+									<span className="chat-sys-tag">on-chain</span>
+								</div>
+							);
+						}
+						const m = item.m;
+						const prevItem = [...feed.slice(0, i)].reverse().find((x) => x.kind === "msg") as
+							| Extract<FeedItem, { kind: "msg" }>
+							| undefined;
+						const prev = prevItem?.m;
 						const grouped =
-							prev && prev.from === m.from && m.at - prev.at < 300 && !m.reply;
+							prev &&
+							feed[i - 1]?.kind === "msg" &&
+							prev.from === m.from &&
+							m.at - prev.at < 300 &&
+							!m.reply;
 						const newDay =
 							!prev ||
 							new Date(prev.at * 1000).toDateString() !==
