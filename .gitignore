@@ -1,6 +1,46 @@
+# --- Project build artifacts ---
+# Rust build output
 target/
-_research/
-pallets/.template-reference/
+# JS deps (app/, worker/) and build output
 node_modules/
 dist/
+# Cloudflare Workers (worker/)
 .wrangler/
+
+# --- Vendored reference / templates (not part of this repo) ---
+_research/
+pallets/.template-reference/
+
+# --- Rust ---
+**/*.rs.bk
+*.pdb
+
+# --- TypeScript / JS ---
+*.tsbuildinfo
+.vite/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Secrets / local env (keep .env.example tracked) ---
+.env
+.env.*
+!.env.example
+
+# --- Logs ---
+*.log
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# --- Editors ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
